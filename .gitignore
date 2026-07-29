@@ -7,3 +7,4 @@ build/
 dist/
 *.log
 .DS_Store
+privacy_gateway/data_store/
