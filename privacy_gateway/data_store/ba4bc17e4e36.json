@@ -1,0 +1,13 @@
+{
+  "id": "ba4bc17e4e36",
+  "type": "carbon",
+  "description": "2026Q3???????",
+  "masked_data": "??????*** ? CO2",
+  "raw_data": "???????: 2026Q3 ?? 15000 ? CO2",
+  "data_hash": "0x6cc8b361a4cc33b0794b8b16227fa73ae3b3f35f6e1933bd039b6b7e4df650db",
+  "commitment": "0xef8eac67aeb517f45c6e91863d7ed3963d6b3f837ff9de6c006f6874a7f394fe",
+  "salt": "ca85fcee312f43c2bbf8d951576efb21",
+  "ipfs_cid": "QmbhWm5S4UV9cUGEyNFJZGkHGN8J2XTgUcgRWL5DSX9Dz9",
+  "timestamp": 1785304799,
+  "status": "processed"
+}

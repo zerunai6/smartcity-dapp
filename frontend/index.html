@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>SmartCity DApp — Solidity + React + IPFS</title>
+<script src="https://cdn.jsdelivr.net/npm/react@18/umd/react.production.min.js" crossorigin></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://cdn.jsdelivr.net/npm/ethers@6/dist/ethers.umd.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#0a0e27;color:#e2e8f0;min-height:100vh}
+.header{background:linear-gradient(135deg,#1a1f3a,#0a0e27);border-bottom:2px solid #38bdf8;padding:16px 24px;display:flex;justify-content:space-between;align-items:center}
+.header h1{font-size:20px;background:linear-gradient(90deg,#38bdf8,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.wallet-connected{background:#1e293b;border:1px solid #22c55e;border-radius:20px;padding:6px 16px;font-size:13px;color:#22c55e}
+.btn{display:inline-block;padding:8px 16px;border-radius:8px;border:none;cursor:pointer;font-size:13px;font-weight:600;transition:all .2s;margin:4px}
+.btn-blue{background:#3b82f6;color:#fff}.btn-green{background:#22c55e;color:#000}.btn-yellow{background:#f59e0b;color:#000}.btn-purple{background:#8b5cf6;color:#fff}
+.tabs{display:flex;gap:2px;padding:16px 24px 0}
+.tab{background:#1a1f3a;border:1px solid #334155;color:#94a3b8;padding:10px 18px;border-radius:8px 8px 0 0;cursor:pointer;font-size:13px;border-bottom:none}
+.tab.active{background:#1e293b;color:#38bdf8;border-color:#38bdf8}
+.content{padding:24px}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:20px}
+.stat-card{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:20px;text-align:center}
+.stat-value{font-size:32px;font-weight:700;color:#38bdf8}
+.stat-label{font-size:12px;color:#64748b;margin-top:4px}
+.panel{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:20px;margin-bottom:20px}
+.panel h3{margin-bottom:12px;font-size:16px}
+.action-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.action-row input{background:#0a0e27;border:1px solid #334155;color:#e2e8f0;padding:8px 12px;border-radius:8px;font-size:13px;width:160px}
+.log-panel{background:#1e293b;border-top:1px solid #334155;padding:16px 24px;max-height:200px;overflow-y:auto;font-family:monospace;font-size:12px}
+.log-ok{color:#22c55e}.log-err{color:#ef4444}.log-info{color:#94a3b8}
+.result-box{background:#0f172a;border:1px solid #38bdf8;border-radius:12px;padding:20px;margin:16px 0;text-align:center}
+.result-box h2{color:#22c55e;font-size:28px;margin-bottom:8px}
+.result-box p{color:#94a3b8;font-family:monospace;word-break:break-all}
+.addr{color:#a78bfa;font-family:monospace;font-size:12px}
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useEffect } = React;
+
+const CC_ABI = [
+  "function name() view returns (string)",
+  "function symbol() view returns (string)",
+  "function balanceOf(address) view returns (uint256)",
+  "function totalSupply() view returns (uint256)",
+  "function issueCredit(address to, uint256 amount, string memory reason)",
+  "function transfer(address to, uint256 amount) returns (bool)",
+  "function retire(uint256 amount, string memory reason) returns (bool)",
+];
+const DC_ABI = [
+  "function registerData(string ipfsCid, bytes32 dataHash, string dataType, string description)",
+  "function verifyData(bytes32) view returns (bool,string,address,string)",
+  "function recordCount() view returns (uint256)",
+];
+const AC_ABI = [
+  "function submitReport(string orgName, string period, bytes32 dataHash, string ipfsCid) returns (uint256)",
+  "function approveReport(uint256 reportId)",
+  "function getReportStatus(uint256) view returns (uint8,address,string,uint256)",
+];
+
+const CC_ADDR = "0x5FbDB2315678afecb367f032d93F642f64180aa3";
+const DC_ADDR = "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512";
+const AC_ADDR = "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0";
+const GATEWAY_URL = "http://localhost:9000";
+const AC_ADDR = "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0";
+
+function App() {
+  const [account, setAccount] = useState('');
+  const [tab, setTab] = useState('dashboard');
+  const [ccContract, setCcContract] = useState(null);
+  const [dcContract, setDcContract] = useState(null);
+  const [ccBalance, setCcBalance] = useState('0');
+  const [totalSupply, setTotalSupply] = useState('0');
+  const [logs, setLogs] = useState([]);
+  const [dataName, setDataName] = useState('');
+  const [dataValue, setDataValue] = useState('');
+  const [result, setResult] = useState(null);
+
+  const addLog = (msg, type) => setLogs(l => [...l.slice(-49), {msg,type,time:new Date().toLocaleTimeString()}]);
+
+  const connectWallet = async () => {
+    if (!window.ethereum) { addLog('请安装 MetaMask 并连接到 localhost:8545','err'); return; }
+    try {
+      // auto switch to Hardhat network
+      try {
+        await window.ethereum.request({method:'wallet_switchEthereumChain',params:[{chainId:'0x539'}]});
+      } catch(sw) {
+        if(sw.code === 4902) {
+          await window.ethereum.request({method:'wallet_addEthereumChain',params:[{
+            chainId:'0x539',chainName:'Hardhat Local',rpcUrls:['http://127.0.0.1:8545'],
+            nativeCurrency:{name:'ETH',symbol:'ETH',decimals:18}
+          }]});
+        }
+      }
+      await window.ethereum.request({method:'eth_requestAccounts'});
+      const prov = new ethers.BrowserProvider(window.ethereum);
+      const sign = await prov.getSigner();
+      const addr = await sign.getAddress();
+      setAccount(addr);
+      const cc = new ethers.Contract(CC_ADDR, CC_ABI, sign);
+      const dc = new ethers.Contract(DC_ADDR, DC_ABI, sign);
+      setCcContract(cc); setDcContract(dc);
+      const bal = await cc.balanceOf(addr);
+      const ts = await cc.totalSupply();
+      setCcBalance(ethers.formatUnits(bal,0));
+      setTotalSupply(ethers.formatUnits(ts,0));
+      addLog(`钱包已连接: ${addr.slice(0,6)}...${addr.slice(-4)}`,'ok');
+    } catch(e) { addLog(e.message,'err'); }
+  };
+
+  const issueCredit = async () => {
+    if(!ccContract) return;
+    try {
+      const tx = await ccContract.issueCredit(account, 1000, "Carbon reduction verified");
+      await tx.wait();
+      setResult({title:'✅ 发行成功',detail:'1000 CC 碳信用已发行到你的地址'});
+      const bal = await ccContract.balanceOf(account);
+      setCcBalance(ethers.formatUnits(bal,0));
+      const ts = await ccContract.totalSupply();
+      setTotalSupply(ethers.formatUnits(ts,0));
+      addLog('发行 1000 CC 碳信用','ok');
+    } catch(e) { addLog(e.message,'err'); }
+  };
+
+  const retireCredit = async () => {
+    if(!ccContract) return;
+    try {
+      const tx = await ccContract.retire(500, "抵消2026Q3碳排放");
+      await tx.wait();
+      setResult({title:'♻️ 抵消成功',detail:'500 CC 已销毁，永久记录在链上'});
+      addLog('销毁 500 CC 抵消碳排放','ok');
+    } catch(e) { addLog(e.message,'err'); }
+  };
+
+  const registerData = async () => {
+    if(!dcContract) return;
+    try {
+      // 1. 通过隐私网关预处理数据
+      addLog('🔐 隐私网关: 数据处理中...','info');
+      const gwResp = await fetch(`${GATEWAY_URL}/data/process`, {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({data: dataValue, type:'environment', description: dataName, mask:'partial'})
+      });
+      const gwData = await gwResp.json();
+      if(!gwData.verified) { addLog('隐私网关处理失败','err'); return; }
+      addLog(`隐私网关: 处理完成 CID=${gwData.ipfs_cid.slice(0,20)}...`,'ok');
+
+      // 2. 将哈希锚定上链
+      const tx = await dcContract.registerData(gwData.ipfs_cid, gwData.data_hash, gwData.data_type, gwData.description);
+      await tx.wait();
+      setResult({title:'📝 数据已注册 (隐私网关+链上)',detail:
+        `IPFS CID: ${gwData.ipfs_cid}\n数据哈希: ${gwData.data_hash}\n脱敏预览: ${gwData.masked_preview}\n\n原始数据仅在隐私网关本地存储，链上仅存哈希锚定。`});
+      addLog(`数据上链完成: ${dataName}`,'ok');
+    } catch(e) { addLog(e.message,'err'); }
+  };
+
+  const verifyData = async () => {
+    if(!dcContract) return;
+    try {
+      // 1. 先通过隐私网关计算哈希
+      const gwResp = await fetch(`${GATEWAY_URL}/data/verify`, {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({data: dataValue})
+      });
+      const gwData = await gwResp.json();
+      const hash = gwData.computed_hash;
+
+      // 2. 链上验证
+      const r = await dcContract.verifyData(hash);
+      setResult({title: r[0] ? '✅ 验证通过 (隐私网关)' : '❌ 验证失败',
+        detail:`IPFS CID: ${r[1]}\n注册者: ${r[2]}\n类型: ${r[3]}\n\n隐私网关哈希: ${hash}`});
+      addLog(r[0] ? '隐私网关+链上验证通过' : '数据不匹配', r[0]?'ok':'err');
+    } catch(e) { addLog(e.message,'err'); }
+  };
+
+  return (
+    <div>
+      <header className="header">
+        <h1>⛓️ SmartCity DApp — Trusted Data Sandbox</h1>
+        <div>
+          {account ? <span className="wallet-connected">🟢 {account.slice(0,6)}...{account.slice(-4)}</span>
+           : <button className="btn btn-blue" onClick={connectWallet}>🔌 连接 MetaMask</button>}
+        </div>
+      </header>
+
+      <nav className="tabs">
+        {['dashboard','tokens','data','audit'].map(t =>
+          <button key={t} className={`tab ${tab===t?'active':''}`} onClick={()=>setTab(t)}>
+            {t==='dashboard'?'📊 仪表盘':t==='tokens'?'💰 碳信用 (CC)':'📜 '+(t==='data'?'数据流通':'📋 审计合规')}
+          </button>
+        )}
+      </nav>
+
+      <main className="content">
+        <div className="stats-grid">
+          <div className="stat-card"><div className="stat-value">{totalSupply}</div><div className="stat-label">CC 总供应</div></div>
+          <div className="stat-card"><div className="stat-value">{ccBalance}</div><div className="stat-label">CC 余额</div></div>
+          <div className="stat-card"><div className="stat-value">3</div><div className="stat-label">已部署合约</div></div>
+          <div className="stat-card"><div className="stat-value">{account?'✅':'❌'}</div><div className="stat-label">钱包状态</div></div>
+        </div>
+
+        <div className="panel">
+          <h3>📋 已部署合约地址</h3>
+          <p className="addr">CarbonCreditManager: {CC_ADDR}</p>
+          <p className="addr">DataCirculationRegistry: {DC_ADDR}</p>
+          <p className="addr">AuditCompliance: {AC_ADDR}</p>
+        </div>
+
+        {result && (
+          <div className="result-box">
+            <h2>{result.title}</h2>
+            <p style={{whiteSpace:'pre-line'}}>{result.detail}</p>
+            <button className="btn btn-purple" style={{marginTop:12}} onClick={()=>setResult(null)}>关闭</button>
+          </div>
+        )}
+
+        {tab === 'tokens' && (
+          <div className="panel"><h3>💰 CarbonCredit (CC) 操作</h3>
+            <div className="action-row">
+              <button className="btn btn-green" onClick={issueCredit}>🏭 发行 1000 CC</button>
+              <button className="btn btn-yellow" onClick={retireCredit}>♻️ 抵消 500 CC</button>
+            </div>
+          </div>
+        )}
+
+        {tab === 'data' && (
+          <div className="panel"><h3>📜 数据流通注册 (隐私网关 + IPFS + 链上哈希)</h3>
+            <p style={{color:'#94a3b8',fontSize:13,marginBottom:12}}>
+              🔐 隐私网关: localhost:9000 — 数据加密脱敏 → 哈希锚定上链 → 原始数据链下存储
+            </p>
+            <div className="action-row">
+              <input placeholder="数据名称" value={dataName} onChange={e=>setDataName(e.target.value)} />
+              <input placeholder="数据值" value={dataValue} onChange={e=>setDataValue(e.target.value)} />
+              <button className="btn btn-green" onClick={registerData}>📝 隐私处理+上链</button>
+              <button className="btn btn-purple" onClick={verifyData}>🔍 网关验证</button>
+            </div>
+          </div>
+        )}
+
+        {tab === 'audit' && (
+          <div className="panel"><h3>📋 审计合规 (AuditCompliance)</h3>
+            <p style={{color:'#94a3b8',fontSize:13}}>提交排放报告 → 第三方审计 → 链上存证</p>
+          </div>
+        )}
+      </main>
+
+      <div className="log-panel">
+        <h3 style={{color:'#94a3b8',fontSize:14,marginBottom:8}}>📋 操作日志</h3>
+        {logs.map((l,i)=> <div key={i} className={`log-${l.type||'info'}`}>[{l.time}] {l.msg}</div>)}
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@babel/standalone/babel.min.js"></script>
+</body>
+</html>
