@@ -104,3 +104,4 @@ contract CarbonCreditManager {
         emit CreditTraded(seller, msg.sender, amount);
     }
 }
+// Alice: optimize retire function gas

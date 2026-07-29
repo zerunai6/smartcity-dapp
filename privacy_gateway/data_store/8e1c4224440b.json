@@ -1,0 +1,13 @@
+{
+  "id": "8e1c4224440b",
+  "type": "carbon",
+  "description": "性能测试-191",
+  "masked_data": "碳排放数据: ***试工厂-191",
+  "raw_data": "碳排放数据: 2026Q3 减排 191 吨 CO2, 工厂=测试工厂-191",
+  "data_hash": "0x4947b9ac4f9baaaa3c9e6141b5d6af65897fdeee7e7dbbd53eae3267bb1c7bad",
+  "commitment": "0x0f96559a85635c8415e89fba7243b64de4e7cd577a3fe97c53b0c734f1d65305",
+  "salt": "dfb58241b98b42f18c429838cfcd5713",
+  "ipfs_cid": "Qmei1XDjtDF6UQj6buVDtaRSXCjkwoPD2CwrkwEp9djRjQ",
+  "timestamp": 1785309508,
+  "status": "processed"
+}

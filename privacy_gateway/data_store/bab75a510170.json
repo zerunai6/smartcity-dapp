@@ -1,0 +1,13 @@
+{
+  "id": "bab75a510170",
+  "type": "carbon",
+  "description": "性能测试-35",
+  "masked_data": "碳排放数据: ***测试工厂-35",
+  "raw_data": "碳排放数据: 2026Q3 减排 35 吨 CO2, 工厂=测试工厂-35",
+  "data_hash": "0x68a3149ccc594966c4785fa8d8cf03674d114f5420d6627751f72e789d828477",
+  "commitment": "0x2b59db3145483ae627d69f3c5425029a5001c38f87f15840fd55b3fc2faea34a",
+  "salt": "85661363396a4bcbae5bf6c5eb421ce9",
+  "ipfs_cid": "QmRGDQvQbiujQ38DtaTpi22zNz5a7QvqWFZHE2WN4dh8t2",
+  "timestamp": 1785309497,
+  "status": "processed"
+}
