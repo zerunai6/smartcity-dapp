@@ -1,53 +1,221 @@
 """
-隐私网关并发压力测试
-Privacy Gateway — Concurrency & Performance Benchmark
+Privacy Gateway — Concurrent Benchmark Suite
+=============================================
+Tests QPS under concurrent load (100, 500, 1000 concurrent requests)
+against all POST endpoints of the gateway.
 
-测试目标: 验证隐私网关支持高频并发的设计目标
-测试场景: 10/50/100/200 并发请求 /data/process
+Usage:
+    python benchmark.py              # runs all concurrency levels
+    python benchmark.py --qps-only   # only POST /data/process, 1000 conn
+
+Requires the gateway to be running on http://localhost:9000
 """
 
 import json
 import time
-import statistics
-import urllib.request
-import concurrent.futures
 import sys
+import threading
+import urllib.request
+import urllib.error
+from datetime import datetime
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
+# ==================== Configuration ====================
 GATEWAY_URL = "http://localhost:9000"
-TEST_DATA = {
-    "data": "碳排放数据: 2026Q3 减排 {n} 吨 CO2, 工厂=测试工厂-{n}",
-    "type": "carbon",
-    "description": "性能测试-{n}",
-    "mask": "partial",
-}
+CONCURRENCY_LEVELS = [100, 500, 1000]
+REQUEST_TIMEOUT = 30  # seconds per request
 
-def send_request(data):
-    """发送单次请求到隐私网关"""
+# Test payloads
+PROCESS_PAYLOAD = json.dumps({
+    "data": "sensor-A42: temperature=23.7, humidity=68%, pm2.5=12",
+    "type": "environment",
+    "description": "Benchmark test payload",
+    "mask": "partial",
+}).encode("utf-8")
+
+VERIFY_PAYLOAD = json.dumps({
+    "data": "benchmark-verify-data-001",
+    "hash": "0x" + "a" * 64,
+}).encode("utf-8")
+
+ENCRYPT_PAYLOAD = json.dumps({
+    "data": "sensitive-benchmark-payload-" * 10,
+    "mask": "partial",
+}).encode("utf-8")
+
+HEADERS = {"Content-Type": "application/json"}
+
+
+# ==================== Helpers ====================
+def _ts() -> str:
+    return datetime.utcnow().isoformat(timespec="milliseconds") + "Z"
+
+
+def make_request(endpoint: str, payload: bytes) -> dict:
+    """Send a single POST request and return timing info."""
+    start = time.perf_counter()
     try:
-        body = json.dumps(data).encode("utf-8")
         req = urllib.request.Request(
-            f"{GATEWAY_URL}/data/process",
-            data=body,
-            headers={"Content-Type": "application/json"},
+            f"{GATEWAY_URL}{endpoint}",
+            data=payload,
+            headers=HEADERS,
             method="POST",
         )
-        start = time.time()
-        with urllib.request.urlopen(req, timeout=30) as resp:
-            result = json.loads(resp.read().decode())
-        elapsed = time.time() - start
-        return {"success": True, "time": elapsed, "cid": result.get("ipfs_cid", "")}
+        with urllib.request.urlopen(req, timeout=REQUEST_TIMEOUT) as resp:
+            body = resp.read().decode("utf-8")
+            status = resp.status
+        elapsed = time.perf_counter() - start
+        return {"ok": True, "status": status, "elapsed": elapsed, "error": None}
     except Exception as e:
-        return {"success": False, "time": 0, "error": str(e)[:80]}
+        elapsed = time.perf_counter() - start
+        return {"ok": False, "status": None, "elapsed": elapsed, "error": str(e)}
 
 
-def run_benchmark(concurrency: int, total_requests: int):
-    """运行指定并发数的压力测试"""
-    print(f"\n{'='*60}")
-    print(f"  并发压测: {concurrency} 并发线程, 共 {total_requests} 请求")
-    print(f"{'='*60}")
+def run_benchmark(endpoint: str, payload: bytes, concurrency: int, label: str) -> dict:
+    """Run a benchmark at a given concurrency level."""
+    print(f"\n  [{_ts()}] ▶ {label} — concurrency={concurrency}")
 
-    datasets = []
-    for i in range(total_requests):
+    results = []
+    successes = 0
+    failures = 0
+    total_time = 0.0
+
+    with ThreadPoolExecutor(max_workers=concurrency) as executor:
+        futures = [executor.submit(make_request, endpoint, payload) for _ in range(concurrency)]
+        for f in as_completed(futures):
+            r = f.result()
+            results.append(r)
+            if r["ok"]:
+                successes += 1
+                total_time += r["elapsed"]
+            else:
+                failures += 1
+
+    # Sort by elapsed for percentile calc
+    elapsed_list = sorted([r["elapsed"] for r in results if r["ok"]])
+    n_ok = len(elapsed_list)
+
+    stats = {
+        "endpoint": endpoint,
+        "label": label,
+        "concurrency": concurrency,
+        "total_requests": concurrency,
+        "successes": successes,
+        "failures": failures,
+        "total_time_sum": round(total_time, 3),
+    }
+
+    if n_ok > 0:
+        stats["avg_latency_ms"] = round(sum(elapsed_list) / n_ok * 1000, 2)
+        stats["min_latency_ms"] = round(elapsed_list[0] * 1000, 2)
+        stats["max_latency_ms"] = round(elapsed_list[-1] * 1000, 2)
+        stats["p50_latency_ms"] = round(elapsed_list[n_ok // 2] * 1000, 2)
+        stats["p90_latency_ms"] = round(elapsed_list[int(n_ok * 0.90)] * 1000, 2)
+        stats["p99_latency_ms"] = round(elapsed_list[int(n_ok * 0.99)] * 1000, 2)
+        stats["effective_qps"] = round(concurrency / total_time, 2) if total_time > 0 else 0
+    else:
+        stats["avg_latency_ms"] = 0
+        stats["min_latency_ms"] = 0
+        stats["max_latency_ms"] = 0
+        stats["p50_latency_ms"] = 0
+        stats["p90_latency_ms"] = 0
+        stats["p99_latency_ms"] = 0
+        stats["effective_qps"] = 0
+
+    # Print summary inline
+    print(f"  [{_ts()}] ✓ {label} @ concurrency={concurrency}: "
+          f"{successes}/{concurrency} ok, "
+          f"avg={stats['avg_latency_ms']}ms, "
+          f"p90={stats['p90_latency_ms']}ms, "
+          f"p99={stats['p99_latency_ms']}ms, "
+          f"QPS={stats['effective_qps']}")
+
+    return stats
+
+
+def print_report(all_stats: list[dict]):
+    """Pretty-print the full benchmark report."""
+    divider = "=" * 85
+    print(f"\n\n{divider}")
+    print(f"  PRIVACY GATEWAY — BENCHMARK REPORT")
+    print(f"  Generated: {_ts()}")
+    print(f"  Target:    {GATEWAY_URL}")
+    print(f"{divider}")
+    print(f"  {'Endpoint':<25} {'Concurrency':<12} {'Success':<8} {'Avg(ms)':<10} "
+          f"{'P90(ms)':<10} {'P99(ms)':<10} {'QPS':<10}")
+    print(f"{'-'*85}")
+
+    for s in all_stats:
+        print(f"  {s['label']:<25} {s['concurrency']:<12} "
+              f"{s['successes']}/{s['total_requests']:<4} "
+              f"{s['avg_latency_ms']:<10} {s['p90_latency_ms']:<10} "
+              f"{s['p99_latency_ms']:<10} {s['effective_qps']:<10}")
+
+    print(f"{divider}")
+
+    # Save to JSON log
+    log_path = "benchmark_results.json"
+    with open(log_path, "w", encoding="utf-8") as f:
+        json.dump({
+            "timestamp": _ts(),
+            "target": GATEWAY_URL,
+            "results": all_stats,
+        }, f, indent=2)
+    print(f"  Full results saved to: {log_path}")
+    print(f"{divider}\n")
+
+
+# ==================== Main ====================
+def main():
+    print(f"\n{'='*85}")
+    print(f"  Privacy Gateway — Concurrent Benchmark Suite")
+    print(f"  Target: {GATEWAY_URL}")
+    print(f"  Concurrency levels: {CONCURRENCY_LEVELS}")
+    print(f"{'='*85}\n")
+
+    # Health check first
+    try:
+        req = urllib.request.Request(f"{GATEWAY_URL}/health")
+        with urllib.request.urlopen(req, timeout=5) as resp:
+            health = json.loads(resp.read().decode())
+            print(f"  ✅ Gateway health: {json.dumps(health)}")
+    except Exception as e:
+        print(f"  ❌ Gateway not reachable at {GATEWAY_URL}: {e}")
+        print(f"     Start the gateway first:  python gateway.py")
+        sys.exit(1)
+
+    all_stats = []
+
+    # ----- POST /data/process -----
+    print(f"\n  {'─'*75}")
+    print(f"  📦 POST /data/process (multi-layer encrypt + IPFS)")
+    print(f"  {'─'*75}")
+    for c in CONCURRENCY_LEVELS:
+        stats = run_benchmark("/data/process", PROCESS_PAYLOAD, c, "/data/process")
+        all_stats.append(stats)
+
+    # ----- POST /data/verify -----
+    print(f"\n  {'─'*75}")
+    print(f"  🔍 POST /data/verify (hash verification)")
+    print(f"  {'─'*75}")
+    for c in CONCURRENCY_LEVELS:
+        stats = run_benchmark("/data/verify", VERIFY_PAYLOAD, c, "/data/verify")
+        all_stats.append(stats)
+
+    # ----- POST /data/encrypt -----
+    print(f"\n  {'─'*75}")
+    print(f"  🛡️  POST /data/encrypt (multi-layer encryption)")
+    print(f"  {'─'*75}")
+    for c in CONCURRENCY_LEVELS:
+        stats = run_benchmark("/data/encrypt", ENCRYPT_PAYLOAD, c, "/data/encrypt")
+        all_stats.append(stats)
+
+    # ----- Report -----
+    print_report(all_stats)
+
+
+if __name__ == "__main__":
+    main()
         d = {
             "data": TEST_DATA["data"].replace("{n}", str(i)),
             "type": TEST_DATA["type"],

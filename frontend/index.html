@@ -22,12 +22,21 @@ body::before{content:'';position:fixed;top:0;left:0;width:100%;height:100%;z-ind
   -webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:-0.5px}
 .header::after{content:'';position:absolute;bottom:0;left:10%;width:80%;height:1px;
   background:linear-gradient(90deg,transparent,rgba(56,189,248,0.3),rgba(139,92,246,0.3),transparent)}
+.header-right{display:flex;align-items:center;gap:10px}
+/* Wallet */
 .wallet-connected{background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.3);
   border-radius:20px;padding:6px 16px;font-size:13px;color:#22c55e;font-weight:500;
-  box-shadow:0 0 20px rgba(34,197,94,0.1);animation:pulseGlow 3s ease-in-out infinite}
+  box-shadow:0 0 20px rgba(34,197,94,0.1);animation:pulseGlow 3s ease-in-out infinite;cursor:pointer;
+  display:flex;align-items:center;gap:6px;white-space:nowrap}
+.wallet-disconnected{background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);
+  border-radius:20px;padding:6px 16px;font-size:13px;color:#ef4444;font-weight:500;white-space:nowrap;
+  display:flex;align-items:center;gap:6px;cursor:pointer}
+.wallet-connecting{background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.3);
+  border-radius:20px;padding:6px 16px;font-size:13px;color:#f59e0b;font-weight:500;white-space:nowrap;
+  display:flex;align-items:center;gap:6px}
 @keyframes pulseGlow{0%,100%{box-shadow:0 0 20px rgba(34,197,94,0.1)}50%{box-shadow:0 0 30px rgba(34,197,94,0.2)}}
 /* Tabs */
-.tabs{display:flex;gap:4px;padding:20px 28px 0;overflow-x:auto;scrollbar-width:none}
+.tabs{display:flex;gap:4px;padding:20px 28px 0;overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap}
 .tabs::-webkit-scrollbar{display:none}
 .tab{background:rgba(30,41,59,0.5);border:1px solid rgba(51,65,85,0.5);color:#94a3b8;
   padding:12px 22px;border-radius:12px 12px 0 0;cursor:pointer;font-size:14px;font-weight:500;
@@ -66,16 +75,18 @@ body::before{content:'';position:fixed;top:0;left:0;width:100%;height:100%;z-ind
   opacity:0;transition:opacity 0.3s}
 .btn:hover::after{opacity:1}
 .btn:active{transform:scale(0.96)}
+.btn:disabled{opacity:0.5;cursor:not-allowed;transform:none!important}
 .btn-blue{background:linear-gradient(135deg,#3b82f6,#2563eb);color:#fff;box-shadow:0 4px 16px rgba(59,130,246,0.3)}
-.btn-blue:hover{box-shadow:0 6px 24px rgba(59,130,246,0.4);transform:translateY(-2px)}
+.btn-blue:hover:not(:disabled){box-shadow:0 6px 24px rgba(59,130,246,0.4);transform:translateY(-2px)}
 .btn-green{background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;box-shadow:0 4px 16px rgba(34,197,94,0.3)}
-.btn-green:hover{box-shadow:0 6px 24px rgba(34,197,94,0.4);transform:translateY(-2px)}
+.btn-green:hover:not(:disabled){box-shadow:0 6px 24px rgba(34,197,94,0.4);transform:translateY(-2px)}
 .btn-yellow{background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;box-shadow:0 4px 16px rgba(245,158,11,0.3)}
-.btn-yellow:hover{box-shadow:0 6px 24px rgba(245,158,11,0.4);transform:translateY(-2px)}
+.btn-yellow:hover:not(:disabled){box-shadow:0 6px 24px rgba(245,158,11,0.4);transform:translateY(-2px)}
 .btn-purple{background:linear-gradient(135deg,#8b5cf6,#7c3aed);color:#fff;box-shadow:0 4px 16px rgba(139,92,246,0.3)}
-.btn-purple:hover{box-shadow:0 6px 24px rgba(139,92,246,0.4);transform:translateY(-2px)}
+.btn-purple:hover:not(:disabled){box-shadow:0 6px 24px rgba(139,92,246,0.4);transform:translateY(-2px)}
 .btn-red{background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff;box-shadow:0 4px 16px rgba(239,68,68,0.3)}
-.btn-red:hover{box-shadow:0 6px 24px rgba(239,68,68,0.4);transform:translateY(-2px)}
+.btn-red:hover:not(:disabled){box-shadow:0 6px 24px rgba(239,68,68,0.4);transform:translateY(-2px)}
+.btn-sm{padding:6px 12px;font-size:11px}
 /* Inputs */
 .action-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .action-row input,.action-row select{background:rgba(15,23,42,0.8);border:1px solid rgba(51,65,85,0.5);
@@ -83,15 +94,41 @@ body::before{content:'';position:fixed;top:0;left:0;width:100%;height:100%;z-ind
   transition:all 0.3s;outline:none}
 .action-row input:focus,.action-row select:focus{border-color:#38bdf8;box-shadow:0 0 0 3px rgba(56,189,248,0.15)}
 .action-row input::placeholder{color:#475569}
+/* Toast */
+.toast-container{position:fixed;top:80px;right:20px;z-index:1000;display:flex;flex-direction:column;gap:8px;max-width:380px}
+.toast{background:rgba(15,23,42,0.95);border-radius:12px;padding:14px 18px;box-shadow:0 8px 32px rgba(0,0,0,0.4);
+  backdrop-filter:blur(20px);animation:slideIn 0.3s cubic-bezier(0.4,0,0.2,1);
+  display:flex;align-items:flex-start;gap:10px;border-left:3px solid;font-size:13px;line-height:1.5}
+.toast-success{border-color:#22c55e}
+.toast-error{border-color:#ef4444}
+.toast-info{border-color:#38bdf8}
+.toast-warning{border-color:#f59e0b}
+.toast-icon{font-size:18px;flex-shrink:0}
+.toast-close{cursor:pointer;color:#64748b;font-size:16px;margin-left:auto;padding:0 4px;background:none;border:none;color:#64748b}
+.toast-close:hover{color:#e2e8f0}
+@keyframes slideIn{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:translateX(0)}}
+/* Spinner */
+.spinner{display:inline-block;width:16px;height:16px;border:2px solid rgba(56,189,248,0.2);
+  border-top-color:#38bdf8;border-radius:50%;animation:spin 0.7s linear infinite;margin-right:6px;vertical-align:middle}
+.spinner-lg{width:32px;height:32px;border-width:3px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-overlay{display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:40px;gap:12px;color:#94a3b8;font-size:14px}
+/* Tooltip */
+[data-tooltip]{position:relative}
+[data-tooltip]:hover::after{content:attr(data-tooltip);position:absolute;bottom:calc(100% + 6px);left:50%;
+  transform:translateX(-50%);background:rgba(15,23,42,0.95);color:#e2e8f0;padding:6px 12px;
+  border-radius:8px;font-size:11px;white-space:nowrap;z-index:200;
+  border:1px solid rgba(51,65,85,0.5);pointer-events:none;font-weight:400}
 /* Log Panel */
-.log-panel{background:rgba(15,23,42,0.9);border-top:1px solid rgba(51,65,85,0.3);
-  padding:16px 28px;max-height:200px;overflow-y:auto;font-family:'JetBrains Mono','Fira Code',monospace;font-size:12px;
+.log-panel{background:rgba(15,23,42,0.95);border-top:1px solid rgba(51,65,85,0.3);
+  padding:16px 28px;max-height:220px;overflow-y:auto;font-family:'JetBrains Mono','Fira Code',monospace;font-size:12px;
   position:sticky;bottom:0;backdrop-filter:blur(10px)}
 .log-panel h3{font-size:13px;font-weight:600;margin-bottom:8px;color:#64748b;text-transform:uppercase;letter-spacing:1px}
-.log-entries{display:flex;flex-direction:column;gap:2px}
-.log-entry{padding:3px 0;display:flex;gap:8px;align-items:center}
+.log-ok{color:#22c55e;display:flex;gap:6px;align-items:center;padding:2px 0}
+.log-err{color:#ef4444;font-weight:600;display:flex;gap:6px;align-items:center;padding:2px 0}
+.log-info{color:#94a3b8;display:flex;gap:6px;align-items:center;padding:2px 0}
 .log-time{color:#475569;min-width:65px;font-size:11px}
-.log-ok{color:#22c55e}.log-err{color:#ef4444;font-weight:600}.log-info{color:#94a3b8}
 /* Result Box */
 .result-box{background:linear-gradient(135deg,rgba(15,23,42,0.95),rgba(30,41,59,0.9));
   border:1px solid rgba(56,189,248,0.3);border-radius:16px;padding:28px;margin:20px 0;
@@ -106,6 +143,7 @@ body::before{content:'';position:fixed;top:0;left:0;width:100%;height:100%;z-ind
   display:flex;align-items:center;gap:8px}
 .addr::before{content:'📜';font-size:14px}
 /* Block Cards */
+.block-row{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px}
 .block-card{background:linear-gradient(135deg,rgba(15,23,42,0.9),rgba(30,41,59,0.7));
   border:1px solid rgba(56,189,248,0.2);border-radius:14px;padding:18px;min-width:180px;
   text-align:center;flex-shrink:0;transition:all 0.3s;position:relative;overflow:hidden}
@@ -115,7 +153,7 @@ body::before{content:'';position:fixed;top:0;left:0;width:100%;height:100%;z-ind
 .block-card .block-num{font-size:20px;font-weight:800;color:#38bdf8}
 .block-card .block-hash{font-size:11px;color:#a78bfa;margin-top:6px;font-family:monospace}
 .block-card .block-meta{font-size:11px;color:#64748b;margin-top:4px}
-.block-card .block-seal{font-size:10px;color:#22c55e;margin-top:6px;animation:pulseGlow 2s ease-in-out infinite}
+.block-card .block-seal{font-size:10px;color:#22c55e;margin-top:6px}
 /* Verify Comparator */
 .verify-grid{display:grid;grid-template-columns:1fr 60px 1fr;gap:16px;align-items:center;margin-top:16px}
 .verify-original{background:rgba(15,23,42,0.8);padding:18px;border-radius:12px;
@@ -133,6 +171,72 @@ body::before{content:'';position:fixed;top:0;left:0;width:100%;height:100%;z-ind
 .verify-result .status-icon{font-size:32px}
 .verify-result .status-text{font-size:20px;font-weight:800;margin-top:4px}
 .verify-result .status-desc{color:#94a3b8;margin-top:6px;font-size:14px}
+/* Carbon Footprint */
+.cf-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+.cf-chart-card{background:rgba(30,41,59,0.6);border:1px solid rgba(51,65,85,0.4);border-radius:16px;
+  padding:24px;backdrop-filter:blur(10px)}
+.cf-chart-card h4{font-size:14px;font-weight:600;color:#94a3b8;margin-bottom:16px}
+.chart-bar-container{display:flex;flex-direction:column;gap:12px}
+.chart-bar-item{display:flex;align-items:center;gap:10px}
+.chart-bar-label{font-size:12px;color:#64748b;min-width:90px;text-align:right}
+.chart-bar-track{flex:1;height:28px;background:rgba(15,23,42,0.6);border-radius:14px;overflow:hidden;position:relative}
+.chart-bar-fill{height:100%;border-radius:14px;transition:width 0.8s cubic-bezier(0.4,0,0.2,1);
+  display:flex;align-items:center;justify-content:flex-end;padding-right:10px;font-size:11px;font-weight:700;color:#fff;min-width:fit-content}
+.chart-bar-fill.blue{background:linear-gradient(90deg,#3b82f6,#38bdf8)}
+.chart-bar-fill.green{background:linear-gradient(90deg,#16a34a,#22c55e)}
+.chart-bar-fill.purple{background:linear-gradient(90deg,#7c3aed,#a78bfa)}
+.chart-bar-fill.orange{background:linear-gradient(90deg,#d97706,#f59e0b)}
+.chart-bar-value{font-size:12px;color:#94a3b8;min-width:40px}
+/* Transaction Table */
+.tx-table{width:100%;border-collapse:collapse;font-size:12px}
+.tx-table th{text-align:left;padding:10px 12px;color:#64748b;font-weight:600;font-size:11px;
+  text-transform:uppercase;letter-spacing:0.5px;border-bottom:1px solid rgba(51,65,85,0.3)}
+.tx-table td{padding:10px 12px;border-bottom:1px solid rgba(51,65,85,0.15);color:#94a3b8}
+.tx-table tr:hover td{background:rgba(56,189,248,0.05)}
+.tx-status{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:10px;
+  font-size:11px;font-weight:600}
+.tx-status.confirmed{background:rgba(34,197,94,0.15);color:#22c55e}
+.tx-status.pending{background:rgba(245,158,11,0.15);color:#f59e0b}
+.tx-status.failed{background:rgba(239,68,68,0.15);color:#ef4444}
+.tx-type{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600}
+.tx-type.issue{background:rgba(34,197,94,0.1);color:#22c55e}
+.tx-type.retire{background:rgba(139,92,246,0.1);color:#a78bfa}
+.tx-type.transfer{background:rgba(59,130,246,0.1);color:#38bdf8}
+.tx-type.other{background:rgba(100,116,139,0.1);color:#94a3b8}
+/* IPFS Upload */
+.ipfs-zone{border:2px dashed rgba(51,65,85,0.5);border-radius:16px;padding:32px;text-align:center;
+  transition:all 0.3s;cursor:pointer}
+.ipfs-zone:hover{border-color:#38bdf8;background:rgba(56,189,248,0.03)}
+.ipfs-zone.dragover{border-color:#22c55e;background:rgba(34,197,94,0.05)}
+.ipfs-zone-icon{font-size:48px;margin-bottom:12px}
+.ipfs-zone-text{color:#94a3b8;font-size:14px}
+.ipfs-zone-hint{color:#475569;font-size:12px;margin-top:6px}
+.ipfs-result{background:rgba(15,23,42,0.8);border:1px solid rgba(34,197,94,0.3);
+  border-radius:12px;padding:18px;margin-top:16px;animation:fadeIn 0.3s ease}
+.ipfs-result label{color:#64748b;font-size:11px;font-weight:600;display:block;margin-top:8px}
+.ipfs-result label:first-child{margin-top:0}
+.ipfs-result .cid-text{color:#38bdf8;font-family:monospace;font-size:13px;word-break:break-all}
+.ipfs-result .gw-link{color:#a78bfa;font-family:monospace;font-size:12px;word-break:break-all;display:block;margin-top:4px}
+/* Network Status */
+.network-status{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:10px;font-size:12px}
+.network-status.online{background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.2);color:#22c55e}
+.network-status.offline{background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.2);color:#ef4444}
+.network-dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.network-dot.online{background:#22c55e;box-shadow:0 0 8px rgba(34,197,94,0.5)}
+.network-dot.offline{background:#ef4444;box-shadow:0 0 8px rgba(239,68,68,0.5)}
+/* Wallet Modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.6);backdrop-filter:blur(4px);
+  z-index:500;display:flex;align-items:center;justify-content:center;animation:fadeIn 0.2s ease}
+.modal-box{background:rgba(15,23,42,0.98);border:1px solid rgba(51,65,85,0.5);border-radius:20px;
+  padding:32px;max-width:420px;width:90%;box-shadow:0 24px 64px rgba(0,0,0,0.5)}
+.modal-box h3{font-size:20px;font-weight:700;margin-bottom:8px}
+.modal-box p{color:#94a3b8;font-size:14px;margin-bottom:20px;line-height:1.6}
+.modal-option{background:rgba(30,41,59,0.6);border:1px solid rgba(51,65,85,0.4);border-radius:14px;
+  padding:18px;margin-bottom:12px;cursor:pointer;transition:all 0.3s;display:flex;align-items:center;gap:14px}
+.modal-option:hover{background:rgba(30,41,59,0.9);border-color:#38bdf8;transform:translateX(4px)}
+.modal-option-icon{font-size:32px}
+.modal-option-title{font-weight:600;font-size:15px;color:#e2e8f0}
+.modal-option-desc{font-size:12px;color:#64748b;margin-top:2px}
 /* Scrollbar */
 .panel-desc{color:#94a3b8;font-size:13px;margin-bottom:16px;line-height:1.6}
 .verify-input{width:100%;background:rgba(15,23,42,0.8);border:1px solid rgba(245,158,11,0.4);color:#e2e8f0;
@@ -142,6 +246,9 @@ body::before{content:'';position:fixed;top:0;left:0;width:100%;height:100%;z-ind
 ::-webkit-scrollbar-track{background:transparent}
 ::-webkit-scrollbar-thumb{background:rgba(51,65,85,0.5);border-radius:3px}
 ::-webkit-scrollbar-thumb:hover{background:rgba(51,65,85,0.7)}
+/* Explorer link */
+.exp-link{color:#38bdf8;text-decoration:none;font-size:11px;display:inline-flex;align-items:center;gap:4px}
+.exp-link:hover{text-decoration:underline}
 /* Responsive */
 @media(max-width:768px){
   .header h1{font-size:16px}.header{padding:12px 16px}
@@ -152,14 +259,18 @@ body::before{content:'';position:fixed;top:0;left:0;width:100%;height:100%;z-ind
   .stat-card{padding:16px}.stat-value{font-size:28px}
   .verify-grid{grid-template-columns:1fr;gap:12px}
   .verify-grid>div:nth-child(2){display:none}
-  .action-row input{width:100%}}
+  .action-row input{width:100%}
+  .cf-grid{grid-template-columns:1fr}
+  .modal-box{padding:24px;width:95%}
+  .header-right{gap:6px}
+  .wallet-connected,.wallet-disconnected{font-size:11px;padding:4px 10px}}
 </style>
 </head>
 <body>
 <div id="root"></div>
 
 <script type="text/babel">
-const { useState, useEffect } = React;
+const { useState, useEffect, useCallback, useRef } = React;
 
 const CC_ABI = [
   "function name() view returns (string)",
@@ -169,6 +280,7 @@ const CC_ABI = [
   "function issueCredit(address to, uint256 amount, string memory reason)",
   "function transfer(address to, uint256 amount) returns (bool)",
   "function retire(uint256 amount, string memory reason) returns (bool)",
+  "function totalRetired() view returns (uint256)",
 ];
 const DC_ABI = [
   "function registerData(string ipfsCid, bytes32 dataHash, string dataType, string description)",
@@ -185,7 +297,75 @@ const CC_ADDR = "0x5FbDB2315678afecb367f032d93F642f64180aa3";
 const DC_ADDR = "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512";
 const AC_ADDR = "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0";
 const GATEWAY_URL = "http://127.0.0.1:9000";
+const EXPLORER_URL = "http://127.0.0.1:8545";
 
+/* ──────────────── Toast Component ──────────────── */
+function Toast({ toasts, removeToast }) {
+  if (!toasts.length) return null;
+  return ReactDOM.createPortal(
+    React.createElement('div', { className: 'toast-container' },
+      toasts.map(t =>
+        React.createElement('div', {
+          key: t.id,
+          className: `toast toast-${t.type}`,
+          style: { animationDelay: `${t.index * 0.05}s` }
+        },
+          React.createElement('span', { className: 'toast-icon' },
+            t.type === 'success' ? '✅' : t.type === 'error' ? '❌' : t.type === 'warning' ? '⚠️' : 'ℹ️'
+          ),
+          React.createElement('span', null, t.msg),
+          React.createElement('button', {
+            className: 'toast-close',
+            onClick: () => removeToast(t.id)
+          }, '✕')
+        )
+      )
+    ),
+    document.body
+  );
+}
+
+/* ──────────────── Loading Spinner ──────────────── */
+function Spinner({ text }) {
+  return React.createElement('div', { className: 'loading-overlay' },
+    React.createElement('div', { className: 'spinner spinner-lg' }),
+    text ? React.createElement('span', null, text) : null
+  );
+}
+
+/* ──────────────── Wallet Modal ──────────────── */
+function WalletModal({ onClose, onConnectDemo, onConnectMetaMask }) {
+  return React.createElement('div', { className: 'modal-overlay', onClick: onClose },
+    React.createElement('div', { className: 'modal-box', onClick: e => e.stopPropagation() },
+      React.createElement('h3', null, '🔌 连接钱包'),
+      React.createElement('p', null, '选择连接方式以开始与区块链交互'),
+
+      React.createElement('div', { className: 'modal-option', onClick: onConnectDemo },
+        React.createElement('span', { className: 'modal-option-icon' }, '🧪'),
+        React.createElement('div', null,
+          React.createElement('div', { className: 'modal-option-title' }, 'Demo 模式 (自动连接)'),
+          React.createElement('div', { className: 'modal-option-desc' }, '使用 Hardhat 测试私钥自动连接，适合开发和测试')
+        )
+      ),
+
+      React.createElement('div', { className: 'modal-option', onClick: onConnectMetaMask },
+        React.createElement('span', { className: 'modal-option-icon' }, '🦊'),
+        React.createElement('div', null,
+          React.createElement('div', { className: 'modal-option-title' }, 'MetaMask'),
+          React.createElement('div', { className: 'modal-option-desc' }, '使用浏览器 MetaMask 插件连接钱包')
+        )
+      ),
+
+      React.createElement('button', {
+        className: 'btn btn-purple',
+        style: { width: '100%', justifyContent: 'center', marginTop: 8 },
+        onClick: onClose
+      }, '取消')
+    )
+  );
+}
+
+/* ──────────────── App ──────────────── */
 function App() {
   const [account, setAccount] = useState('');
   const [tab, setTab] = useState('dashboard');
@@ -193,6 +373,7 @@ function App() {
   const [dcContract, setDcContract] = useState(null);
   const [ccBalance, setCcBalance] = useState('0');
   const [totalSupply, setTotalSupply] = useState('0');
+  const [totalRetired, setTotalRetired] = useState('0');
   const [logs, setLogs] = useState([]);
   const [dataName, setDataName] = useState('北京碳排放');
   const [dataValue, setDataValue] = useState('2026Q3 减排15000吨CO2');
@@ -201,44 +382,199 @@ function App() {
   const [verifyInput, setVerifyInput] = useState('');
   const [verifyResult, setVerifyResult] = useState(null);
 
-  const addLog = (msg, type) => setLogs(l => [...l.slice(-49), {msg,type,time:new Date().toLocaleTimeString()}]);
+  // New state
+  const [toasts, setToasts] = useState([]);
+  const [loading, setLoading] = useState({});
+  const [walletModal, setWalletModal] = useState(false);
+  const [walletMode, setWalletMode] = useState(null); // 'demo' | 'metamask' | null
+  const [networkOk, setNetworkOk] = useState(false);
+  const [provider, setProvider] = useState(null);
+  const [txHistory, setTxHistory] = useState([]);
+  const [ipfsFile, setIpfsFile] = useState(null);
+  const [ipfsResult, setIpfsResult] = useState(null);
+  const [ccName, setCcName] = useState('CarbonCredit');
+  const [ccSymbol, setCcSymbol] = useState('CC');
+  // Carbon footprint chart animation
+  const [chartAnimate, setChartAnimate] = useState(false);
 
-  // Demo模式: 直接使用 Hardhat Account #0 私钥，无需 MetaMask
+  const toastIdRef = useRef(0);
   const DEMO_KEY = "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80";
 
-  useEffect(() => {
-    (async () => {
-      try {
-        const prov = new ethers.JsonRpcProvider("http://127.0.0.1:8545");
-        const signer = new ethers.Wallet(DEMO_KEY, prov);
-        const addr = await signer.getAddress();
-        setAccount(addr);
-        const cc = new ethers.Contract(CC_ADDR, CC_ABI, signer);
-        const dc = new ethers.Contract(DC_ADDR, DC_ABI, signer);
-        setCcContract(cc); setDcContract(dc);
-        const bal = await cc.balanceOf(addr);
-        const ts = await cc.totalSupply();
-        setCcBalance(ethers.formatUnits(bal,0));
-        setTotalSupply(ethers.formatUnits(ts,0));
-        addLog(`✅ 已连接 (Demo模式): ${addr.slice(0,6)}...${addr.slice(-4)}`,'ok');
-        // 加载最近区块
-        loadBlocks(prov);
-      } catch(e) { addLog('连接失败: '+e.message,'err'); }
-    })();
+  /* ─── Toast Helpers ─── */
+  const addToast = useCallback((msg, type) => {
+    const id = ++toastIdRef.current;
+    setToasts(prev => [...prev, { id, msg, type, index: prev.length }]);
+    setTimeout(() => setToasts(prev => prev.filter(t => t.id !== id)), 5000);
   }, []);
 
-  const loadBlocks = async (prov) => {
+  const removeToast = useCallback((id) => {
+    setToasts(prev => prev.filter(t => t.id !== id));
+  }, []);
+
+  const addLog = useCallback((msg, type) => {
+    setLogs(l => [...l.slice(-49), { msg, type, time: new Date().toLocaleTimeString() }]);
+  }, []);
+
+  /* ─── Set Loading ─── */
+  const withLoading = useCallback(async (key, fn) => {
+    setLoading(p => ({ ...p, [key]: true }));
+    try { return await fn(); }
+    finally { setLoading(p => ({ ...p, [key]: false })); }
+  }, []);
+
+  /* ─── Add Transaction to History ─── */
+  const addTx = useCallback((txInfo) => {
+    setTxHistory(prev => [{
+      id: txInfo.hash || Math.random().toString(36).slice(2),
+      type: txInfo.type || 'other',
+      amount: txInfo.amount || '0',
+      from: txInfo.from || account,
+      to: txInfo.to || '',
+      hash: txInfo.hash || '',
+      status: txInfo.status || 'pending',
+      timestamp: new Date().toISOString(),
+      blockNumber: txInfo.blockNumber || 0,
+      reason: txInfo.reason || ''
+    }, ...prev].slice(0, 100));
+  }, [account]);
+
+  const updateTxStatus = useCallback((hash, status, blockNumber) => {
+    setTxHistory(prev => prev.map(tx =>
+      tx.hash === hash ? { ...tx, status, blockNumber: blockNumber || tx.blockNumber } : tx
+    ));
+  }, []);
+
+  /* ─── Connect Demo ─── */
+  const connectDemo = useCallback(async () => {
+    setWalletModal(false);
+    setWalletMode('demo');
+    setLoading(p => ({ ...p, connect: true }));
+    try {
+      const prov = new ethers.JsonRpcProvider("http://127.0.0.1:8545");
+      const signer = new ethers.Wallet(DEMO_KEY, prov);
+      const addr = await signer.getAddress();
+      setAccount(addr);
+      setProvider(prov);
+      const cc = new ethers.Contract(CC_ADDR, CC_ABI, signer);
+      const dc = new ethers.Contract(DC_ADDR, DC_ABI, signer);
+      setCcContract(cc);
+      setDcContract(dc);
+      setNetworkOk(true);
+      await refreshBalances(cc, addr);
+      addLog(`✅ 已连接 (Demo模式): ${addr.slice(0,6)}...${addr.slice(-4)}`, 'ok');
+      addToast('Demo 模式连接成功', 'success');
+      loadBlocks(prov);
+      // Listen for new blocks
+      prov.on('block', (blockNum) => { loadBlocks(prov); });
+    } catch (e) {
+      addLog('连接失败: ' + e.message, 'err');
+      addToast('连接失败: ' + e.message, 'error');
+      setWalletMode(null);
+    } finally {
+      setLoading(p => ({ ...p, connect: false }));
+    }
+  }, []);
+
+  /* ─── Connect MetaMask ─── */
+  const connectMetaMask = useCallback(async () => {
+    setWalletModal(false);
+    if (typeof window.ethereum === 'undefined') {
+      addToast('请先安装 MetaMask 浏览器插件', 'error');
+      return;
+    }
+    setWalletMode('metamask');
+    setLoading(p => ({ ...p, connect: true }));
+    try {
+      const prov = new ethers.BrowserProvider(window.ethereum);
+      const signer = await prov.getSigner();
+      const addr = await signer.getAddress();
+      setAccount(addr);
+      setProvider(prov);
+      const cc = new ethers.Contract(CC_ADDR, CC_ABI, signer);
+      const dc = new ethers.Contract(DC_ADDR, DC_ABI, signer);
+      setCcContract(cc);
+      setDcContract(dc);
+      setNetworkOk(true);
+      await refreshBalances(cc, addr);
+      addLog(`✅ 已连接 (MetaMask): ${addr.slice(0,6)}...${addr.slice(-4)}`, 'ok');
+      addToast('MetaMask 连接成功', 'success');
+      loadBlocks(prov);
+      // Listen for account/chain changes
+      window.ethereum.on('accountsChanged', (accts) => {
+        if (!accts.length) { disconnectWallet(); }
+        else { setAccount(accts[0]); refreshBalances(cc, accts[0]); }
+      });
+      window.ethereum.on('chainChanged', () => { window.location.reload(); });
+    } catch (e) {
+      addLog('MetaMask 连接失败: ' + e.message, 'err');
+      addToast('MetaMask 连接失败: ' + e.message, 'error');
+      setWalletMode(null);
+    } finally {
+      setLoading(p => ({ ...p, connect: false }));
+    }
+  }, []);
+
+  /* ─── Disconnect ─── */
+  const disconnectWallet = useCallback(() => {
+    setAccount('');
+    setCcContract(null);
+    setDcContract(null);
+    setWalletMode(null);
+    setNetworkOk(false);
+    setCcBalance('0');
+    setTotalSupply('0');
+    setTotalRetired('0');
+    addLog('👋 钱包已断开', 'info');
+    addToast('钱包已断开连接', 'info');
+  }, []);
+
+  /* ─── Refresh Balances ─── */
+  const refreshBalances = useCallback(async (cc, addr) => {
+    try {
+      const bal = await cc.balanceOf(addr);
+      const ts = await cc.totalSupply();
+      let tr = '0';
+      try { tr = await cc.totalRetired(); } catch (_) {}
+      setCcBalance(ethers.formatUnits(bal, 0));
+      setTotalSupply(ethers.formatUnits(ts, 0));
+      setTotalRetired(ethers.formatUnits(tr, 0));
+    } catch (e) { /* ignore */ }
+  }, []);
+
+  /* ─── Load Blocks ─── */
+  const loadBlocks = useCallback(async (prov) => {
+    if (!prov) return;
     try {
       const num = await prov.getBlockNumber();
       const blks = [];
       for (let i = num; i > Math.max(0, num - 8); i--) {
         const b = await prov.getBlock(i, true);
-        blks.push({ number: b.number, hash: b.hash.slice(0,20)+'...', txs: b.transactions.length, time: new Date(b.timestamp*1000).toLocaleTimeString() });
+        blks.push({
+          number: b.number,
+          hash: b.hash.slice(0, 20) + '...',
+          txs: (b.transactions && b.transactions.length) || 0,
+          time: new Date((b.timestamp || 0) * 1000).toLocaleTimeString()
+        });
       }
       setBlocks(blks);
-    } catch(e) {}
-  };
+    } catch (e) {}
+  }, []);
 
+  /* ─── Initial Connection ─── */
+  useEffect(() => {
+    connectDemo();
+  }, []);
+
+  /* ─── Animate chart after mount ─── */
+  useEffect(() => {
+    if (tab === 'carbon') {
+      setTimeout(() => setChartAnimate(true), 100);
+    } else {
+      setChartAnimate(false);
+    }
+  }, [tab]);
+
+  /* ─── Verify Hash ─── */
   const verifyHash = () => {
     if (!verifyInput) return;
     const hash1 = ethers.keccak256(ethers.toUtf8Bytes(dataValue));
@@ -246,58 +582,725 @@ function App() {
     const match = hash1 === hash2;
     setVerifyResult({
       match,
-      hash1: hash1.slice(0,30)+'...',
-      hash2: hash2.slice(0,30)+'...',
+      hash1: hash1.slice(0, 30) + '...',
+      hash2: hash2.slice(0, 30) + '...',
       msg: match ? '✅ 数据一致，未被篡改' : '❌ 哈希不匹配！数据被篡改！'
     });
   };
 
+  /* ─── Issue Credit ─── */
   const issueCredit = async () => {
-    if(!ccContract) return;
-    try {
-      const tx = await ccContract.issueCredit(account, 1000, "Carbon reduction verified");
-      await tx.wait();
-      setResult({title:'✅ 发行成功',detail:'1000 CC 碳信用已发行到你的地址'});
-      const bal = await ccContract.balanceOf(account);
-      setCcBalance(ethers.formatUnits(bal,0));
-      const ts = await ccContract.totalSupply();
-      setTotalSupply(ethers.formatUnits(ts,0));
-      addLog('发行 1000 CC 碳信用','ok');
-    } catch(e) { addLog(e.message,'err'); }
+    if (!ccContract) { addToast('请先连接钱包', 'warning'); return; }
+    await withLoading('issue', async () => {
+      try {
+        const tx = await ccContract.issueCredit(account, 1000, "Carbon reduction verified");
+        addTx({ hash: tx.hash, type: 'issue', amount: '1000', from: account, to: account, status: 'pending', reason: 'Carbon reduction verified' });
+        addLog(`⏳ 发行交易已发送: ${tx.hash.slice(0, 10)}...`, 'info');
+        addToast('交易已发送，等待确认...', 'info');
+        const receipt = await tx.wait();
+        updateTxStatus(tx.hash, 'confirmed', receipt.blockNumber);
+        setResult({ title: '✅ 发行成功', detail: '1000 CC 碳信用已发行到你的地址' });
+        await refreshBalances(ccContract, account);
+        addLog('✅ 发行 1000 CC 碳信用成功', 'ok');
+        addToast('1000 CC 发行成功!', 'success');
+      } catch (e) {
+        addLog('发行失败: ' + e.message, 'err');
+        addToast('发行失败: ' + e.message, 'error');
+        updateTxStatus(e.hash || '', 'failed');
+      }
+    });
   };
 
+  /* ─── Retire Credit ─── */
   const retireCredit = async () => {
-    if(!ccContract) return;
-    try {
-      const tx = await ccContract.retire(500, "抵消2026Q3碳排放");
-      await tx.wait();
-      setResult({title:'♻️ 抵消成功',detail:'500 CC 已销毁，永久记录在链上'});
-      addLog('销毁 500 CC 抵消碳排放','ok');
-    } catch(e) { addLog(e.message,'err'); }
+    if (!ccContract) { addToast('请先连接钱包', 'warning'); return; }
+    await withLoading('retire', async () => {
+      try {
+        const tx = await ccContract.retire(500, "抵消2026Q3碳排放");
+        addTx({ hash: tx.hash, type: 'retire', amount: '500', from: account, to: '0x0000...销毁', status: 'pending', reason: '抵消2026Q3碳排放' });
+        addLog(`⏳ 抵消交易已发送: ${tx.hash.slice(0, 10)}...`, 'info');
+        addToast('交易已发送，等待确认...', 'info');
+        const receipt = await tx.wait();
+        updateTxStatus(tx.hash, 'confirmed', receipt.blockNumber);
+        setResult({ title: '♻️ 抵消成功', detail: '500 CC 已销毁，永久记录在链上' });
+        await refreshBalances(ccContract, account);
+        addLog('✅ 销毁 500 CC 抵消碳排放成功', 'ok');
+        addToast('500 CC 抵消成功!', 'success');
+      } catch (e) {
+        addLog('抵消失败: ' + e.message, 'err');
+        addToast('抵消失败: ' + e.message, 'error');
+        updateTxStatus(e.hash || '', 'failed');
+      }
+    });
   };
 
+  /* ─── Transfer Credit ─── */
+  const transferCredit = async () => {
+    if (!ccContract) { addToast('请先连接钱包', 'warning'); return; }
+    const to = prompt('输入接收地址:');
+    if (!to || !ethers.isAddress(to)) { addToast('无效地址', 'error'); return; }
+    const amt = prompt('输入转账数量:');
+    if (!amt || isNaN(amt)) { addToast('无效数量', 'error'); return; }
+    await withLoading('transfer', async () => {
+      try {
+        const tx = await ccContract.transfer(to, ethers.parseUnits(amt, 0));
+        addTx({ hash: tx.hash, type: 'transfer', amount: amt, from: account, to, status: 'pending' });
+        addLog(`⏳ 转账交易已发送: ${tx.hash.slice(0, 10)}...`, 'info');
+        addToast('交易已发送，等待确认...', 'info');
+        const receipt = await tx.wait();
+        updateTxStatus(tx.hash, 'confirmed', receipt.blockNumber);
+        setResult({ title: '💸 转账成功', detail: `${amt} CC 已转账到 ${to.slice(0, 6)}...${to.slice(-4)}` });
+        await refreshBalances(ccContract, account);
+        addLog(`✅ 转账 ${amt} CC 成功`, 'ok');
+        addToast(`${amt} CC 转账成功!`, 'success');
+      } catch (e) {
+        addLog('转账失败: ' + e.message, 'err');
+        addToast('转账失败: ' + e.message, 'error');
+        updateTxStatus(e.hash || '', 'failed');
+      }
+    });
+  };
+
+  /* ─── Register Data ─── */
   const registerData = async () => {
-    if(!dcContract) { addLog('请先连接MetaMask钱包','err'); return; }
-    try {
-      addLog('🔐 隐私网关: 数据处理中...','info');
-      const gwResp = await fetch(`${GATEWAY_URL}/data/process`, {
-        method:'POST', headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({data: dataValue, type:'environment', description: dataName, mask:'partial'})
-      });
-      const gwData = await gwResp.json();
-      addLog(`网关响应: verified=${gwData.verified}, status=${gwResp.status}`,'info');
-      if(!gwData.verified) { addLog(`隐私网关处理失败: ${JSON.stringify(gwData).slice(0,100)}`,'err'); return; }
-      addLog(`隐私网关: 处理完成 CID=${gwData.ipfs_cid.slice(0,20)}...`,'ok');
-
-      const tx = await dcContract.registerData(gwData.ipfs_cid, gwData.data_hash, gwData.data_type, gwData.description);
-      await tx.wait();
-      setResult({title:'📝 数据已注册 (隐私网关+链上)',detail:
-        `IPFS CID: ${gwData.ipfs_cid}\n数据哈希: ${gwData.data_hash}\n脱敏预览: ${gwData.masked_preview}`});
-      addLog(`数据上链完成: ${dataName}`,'ok');
-    } catch(e) { addLog(`错误: ${e.message}`,'err'); }
+    if (!dcContract) { addToast('请先连接钱包', 'warning'); return; }
+    await withLoading('registerData', async () => {
+      try {
+        addLog('🔐 隐私网关: 数据处理中...', 'info');
+        const gwResp = await fetch(`${GATEWAY_URL}/data/process`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ data: dataValue, type: 'environment', description: dataName, mask: 'partial' })
+        });
+        const gwData = await gwResp.json();
+        addLog(`网关响应: verified=${gwData.verified}, status=${gwResp.status}`, 'info');
+        if (!gwData.verified) {
+          addLog(`隐私网关处理失败: ${JSON.stringify(gwData).slice(0, 100)}`, 'err');
+          addToast('隐私网关处理失败', 'error');
+          return;
+        }
+        addLog(`隐私网关: 处理完成 CID=${(gwData.ipfs_cid || '').slice(0, 20)}...`, 'ok');
+        const tx = await dcContract.registerData(gwData.ipfs_cid, gwData.data_hash, gwData.data_type, gwData.description);
+        addTx({ hash: tx.hash, type: 'other', amount: '0', from: account, to: DC_ADDR, status: 'pending', reason: `注册数据: ${dataName}` });
+        addLog(`⏳ 数据上链交易已发送: ${tx.hash.slice(0, 10)}...`, 'info');
+        addToast('数据上链交易已发送', 'info');
+        const receipt = await tx.wait();
+        updateTxStatus(tx.hash, 'confirmed', receipt.blockNumber);
+        setResult({
+          title: '📝 数据已注册 (隐私网关+链上)',
+          detail: `IPFS CID: ${gwData.ipfs_cid}\n数据哈希: ${gwData.data_hash}\n脱敏预览: ${gwData.masked_preview}`
+        });
+        addLog(`✅ 数据上链完成: ${dataName}`, 'ok');
+        addToast('数据注册成功!', 'success');
+      } catch (e) {
+        addLog(`错误: ${e.message}`, 'err');
+        addToast('数据注册失败: ' + e.message, 'error');
+      }
+    });
   };
 
+  /* ─── Verify Data On-chain ─── */
   const verifyData = async () => {
+    if (!dcContract) { addToast('请先连接钱包', 'warning'); return; }
+    await withLoading('verifyData', async () => {
+      try {
+        const gwResp = await fetch(`${GATEWAY_URL}/data/verify`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ data: dataValue })
+        });
+        const gwData = await gwResp.json();
+        const hash = gwData.computed_hash;
+        const r = await dcContract.verifyData(hash);
+        setResult({
+          title: r[0] ? '✅ 验证通过 (隐私网关)' : '❌ 验证失败',
+          detail: `IPFS CID: ${r[1]}\n注册者: ${r[2]}\n类型: ${r[3]}\n\n隐私网关哈希: ${hash}`
+        });
+        addLog(r[0] ? '✅ 隐私网关+链上验证通过' : '❌ 数据不匹配', r[0] ? 'ok' : 'err');
+        addToast(r[0] ? '数据验证通过!' : '数据验证失败', r[0] ? 'success' : 'error');
+      } catch (e) {
+        addLog(e.message, 'err');
+        addToast('验证失败: ' + e.message, 'error');
+      }
+    });
+  };
+
+  /* ─── IPFS File Upload ─── */
+  const handleIpfsFileChange = (e) => {
+    const file = e.target.files[0];
+    if (file) setIpfsFile(file);
+  };
+
+  const uploadToIpfs = async () => {
+    if (!ipfsFile) { addToast('请先选择文件', 'warning'); return; }
+    await withLoading('ipfs', async () => {
+      try {
+        const formData = new FormData();
+        formData.append('file', ipfsFile);
+        addLog(`📤 上传文件到 IPFS: ${ipfsFile.name}`, 'info');
+        addToast('正在上传到 IPFS...', 'info');
+        const resp = await fetch(`${GATEWAY_URL}/ipfs/upload`, {
+          method: 'POST',
+          body: formData
+        });
+        const data = await resp.json();
+        if (!data.ipfs_cid) {
+          addLog(`IPFS 上传失败: ${JSON.stringify(data).slice(0, 100)}`, 'err');
+          addToast('IPFS 上传失败', 'error');
+          return;
+        }
+        setIpfsResult({
+          cid: data.ipfs_cid,
+          name: ipfsFile.name,
+          size: ipfsFile.size,
+          gatewayUrl: `http://127.0.0.1:8080/ipfs/${data.ipfs_cid}`
+        });
+        addLog(`✅ IPFS 上传成功: ${data.ipfs_cid}`, 'ok');
+        addToast(`文件已上传: ${data.ipfs_cid.slice(0, 10)}...`, 'success');
+      } catch (e) {
+        addLog(`IPFS 上传错误: ${e.message}`, 'err');
+        addToast('IPFS 上传失败: ' + e.message, 'error');
+      }
+    });
+  };
+
+  /* ─── Carbon Footprint Dashboard ─── */
+  const maxChartValue = Math.max(
+    parseInt(totalSupply) || 1,
+    parseInt(ccBalance) || 1,
+    parseInt(totalRetired) || 1
+  );
+
+  /* ─── Render: Dashboard ─── */
+  const renderDashboard = () =>
+    React.createElement('div', null,
+      React.createElement('div', { className: 'stats-grid' },
+        React.createElement('div', { className: 'stat-card' },
+          React.createElement('div', { className: 'stat-value' }, totalSupply),
+          React.createElement('div', { className: 'stat-label' }, 'CC 总供应')
+        ),
+        React.createElement('div', { className: 'stat-card' },
+          React.createElement('div', { className: 'stat-value' }, ccBalance),
+          React.createElement('div', { className: 'stat-label' }, 'CC 余额')
+        ),
+        React.createElement('div', { className: 'stat-card' },
+          React.createElement('div', { className: 'stat-value' }, totalRetired),
+          React.createElement('div', { className: 'stat-label' }, '已抵消总量')
+        ),
+        React.createElement('div', { className: 'stat-card' },
+          React.createElement('div', { className: 'stat-value' }, '3'),
+          React.createElement('div', { className: 'stat-label' }, '已部署合约')
+        ),
+        React.createElement('div', { className: 'stat-card' },
+          React.createElement('div', { className: 'stat-value' }, account ? '🟢' : '🔴'),
+          React.createElement('div', { className: 'stat-label' }, '钱包状态')
+        ),
+        React.createElement('div', { className: 'stat-card' },
+          React.createElement('div', { className: 'stat-value' }, networkOk ? '🟢' : '🔴'),
+          React.createElement('div', { className: 'stat-label' }, '网络状态')
+        )
+      ),
+      React.createElement('div', { className: 'panel' },
+        React.createElement('h3', null, '📋 已部署合约地址'),
+        React.createElement('p', { className: 'addr' }, 'CarbonCreditManager: ', CC_ADDR),
+        React.createElement('p', { className: 'addr' }, 'DataCirculationRegistry: ', DC_ADDR),
+        React.createElement('p', { className: 'addr' }, 'AuditCompliance: ', AC_ADDR)
+      ),
+      React.createElement('div', { className: 'panel' },
+        React.createElement('h3', null, '🔗 最近区块'),
+        React.createElement('div', { className: 'block-row' },
+          blocks.length ? blocks.map((b, i) =>
+            React.createElement('div', { key: i, className: 'block-card' },
+              React.createElement('div', { className: 'block-num' }, `Block #${b.number}`),
+              React.createElement('div', { className: 'block-hash' }, b.hash),
+              React.createElement('div', { className: 'block-meta' }, `${b.txs} tx | ${b.time}`),
+              React.createElement('div', { className: 'block-seal' }, '🔒 已封印')
+            )
+          ) : React.createElement('span', { style: { color: '#64748b', fontSize: 13 } }, '等待连接...')
+        )
+      )
+    );
+
+  /* ─── Render: Carbon Footprint ─── */
+  const renderCarbonFootprint = () =>
+    React.createElement('div', null,
+      React.createElement('div', { className: 'stats-grid' },
+        React.createElement('div', { className: 'stat-card' },
+          React.createElement('div', { className: 'stat-value' }, totalSupply),
+          React.createElement('div', { className: 'stat-label' }, 'CC 总供应')
+        ),
+        React.createElement('div', { className: 'stat-card' },
+          React.createElement('div', { className: 'stat-value' }, ccBalance),
+          React.createElement('div', { className: 'stat-label' }, '我的 CC 余额')
+        ),
+        React.createElement('div', { className: 'stat-card' },
+          React.createElement('div', { className: 'stat-value' }, totalRetired),
+          React.createElement('div', { className: 'stat-label' }, '已抵消 (Retired)')
+        ),
+        React.createElement('div', { className: 'stat-card' },
+          React.createElement('div', {
+            className: 'stat-value',
+            style: { fontSize: 16 }
+          },
+            React.createElement('div', { className: 'network-status ' + (networkOk ? 'online' : 'offline') },
+              React.createElement('span', {
+                className: 'network-dot ' + (networkOk ? 'online' : 'offline')
+              }),
+              networkOk ? 'Hardhat 节点在线' : '节点离线'
+            )
+          ),
+          React.createElement('div', { className: 'stat-label' }, 'NETWORK STATUS')
+        )
+      ),
+
+      /* Balance Chart */
+      React.createElement('div', { className: 'cf-grid' },
+        React.createElement('div', { className: 'cf-chart-card' },
+          React.createElement('h4', null, '📊 碳信用余额分布'),
+          React.createElement('div', { className: 'chart-bar-container' },
+            React.createElement('div', { className: 'chart-bar-item' },
+              React.createElement('span', { className: 'chart-bar-label' }, '总供应量'),
+              React.createElement('div', { className: 'chart-bar-track' },
+                React.createElement('div', {
+                  className: 'chart-bar-fill blue',
+                  style: { width: chartAnimate ? `${(parseInt(totalSupply) / maxChartValue) * 100}%` : '0%' }
+                }, totalSupply)
+              ),
+              React.createElement('span', { className: 'chart-bar-value' }, totalSupply)
+            ),
+            React.createElement('div', { className: 'chart-bar-item' },
+              React.createElement('span', { className: 'chart-bar-label' }, '我的余额'),
+              React.createElement('div', { className: 'chart-bar-track' },
+                React.createElement('div', {
+                  className: 'chart-bar-fill green',
+                  style: { width: chartAnimate ? `${(parseInt(ccBalance) / maxChartValue) * 100}%` : '0%' }
+                }, ccBalance)
+              ),
+              React.createElement('span', { className: 'chart-bar-value' }, ccBalance)
+            ),
+            React.createElement('div', { className: 'chart-bar-item' },
+              React.createElement('span', { className: 'chart-bar-label' }, '已抵消'),
+              React.createElement('div', { className: 'chart-bar-track' },
+                React.createElement('div', {
+                  className: 'chart-bar-fill purple',
+                  style: { width: chartAnimate ? `${(parseInt(totalRetired) / maxChartValue) * 100}%` : '0%' }
+                }, totalRetired)
+              ),
+              React.createElement('span', { className: 'chart-bar-value' }, totalRetired)
+            )
+          )
+        ),
+
+        /* Carbon actions */
+        React.createElement('div', { className: 'cf-chart-card' },
+          React.createElement('h4', null, '⚡ 快速操作'),
+          React.createElement('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
+            React.createElement('button', {
+              className: 'btn btn-green',
+              onClick: issueCredit,
+              disabled: loading.issue,
+              'data-tooltip': '向你的地址发行 1000 CC 碳信用'
+            }, loading.issue ? React.createElement('span', { className: 'spinner' }) : null, '🏭 发行 1000 CC'),
+            React.createElement('button', {
+              className: 'btn btn-yellow',
+              onClick: retireCredit,
+              disabled: loading.retire,
+              'data-tooltip': '销毁 500 CC 以抵消碳排放'
+            }, loading.retire ? React.createElement('span', { className: 'spinner' }) : null, '♻️ 抵消 500 CC'),
+            React.createElement('button', {
+              className: 'btn btn-blue',
+              onClick: transferCredit,
+              disabled: loading.transfer,
+              'data-tooltip': '将 CC 转账到其他地址'
+            }, loading.transfer ? React.createElement('span', { className: 'spinner' }) : null, '💸 转账 CC')
+          )
+        )
+      ),
+
+      /* Transaction History Table */
+      React.createElement('div', { className: 'panel' },
+        React.createElement('h3', null, '📋 交易历史记录'),
+        txHistory.length === 0
+          ? React.createElement('p', { style: { color: '#64748b', textAlign: 'center', padding: 20 } }, '暂无交易记录')
+          : React.createElement('div', { style: { overflowX: 'auto' } },
+              React.createElement('table', { className: 'tx-table' },
+                React.createElement('thead', null,
+                  React.createElement('tr', null,
+                    React.createElement('th', null, '类型'),
+                    React.createElement('th', null, '数量'),
+                    React.createElement('th', null, '发送方'),
+                    React.createElement('th', null, '接收方'),
+                    React.createElement('th', null, '状态'),
+                    React.createElement('th', null, '时间'),
+                    React.createElement('th', null, '详情')
+                  )
+                ),
+                React.createElement('tbody', null,
+                  txHistory.map((tx, i) =>
+                    React.createElement('tr', { key: tx.id || i },
+                      React.createElement('td', null,
+                        React.createElement('span', { className: `tx-type ${tx.type}` },
+                          tx.type === 'issue' ? '🏭 发行' : tx.type === 'retire' ? '♻️ 抵消' : tx.type === 'transfer' ? '💸 转账' : '📝 其他'
+                        )
+                      ),
+                      React.createElement('td', { style: { fontWeight: 600 } }, tx.amount),
+                      React.createElement('td', { style: { fontSize: 11, fontFamily: 'monospace', color: '#a78bfa' } },
+                        (tx.from || '').slice(0, 6) + '...' + (tx.from || '').slice(-4)
+                      ),
+                      React.createElement('td', { style: { fontSize: 11, fontFamily: 'monospace', color: '#38bdf8' } },
+                        (tx.to || '').slice(0, 6) + '...' + (tx.to || '').slice(-4)
+                      ),
+                      React.createElement('td', null,
+                        React.createElement('span', { className: `tx-status ${tx.status}` },
+                          tx.status === 'confirmed' ? '✅ 已确认' : tx.status === 'pending' ? '⏳ 等待中' : '❌ 失败'
+                        )
+                      ),
+                      React.createElement('td', { style: { fontSize: 11 } },
+                        new Date(tx.timestamp).toLocaleTimeString()
+                      ),
+                      React.createElement('td', null,
+                        tx.hash
+                          ? React.createElement('a', {
+                              className: 'exp-link',
+                              href: '#',
+                              onClick: (e) => { e.preventDefault(); addToast(`交易哈希: ${tx.hash}`, 'info'); },
+                              'data-tooltip': tx.hash
+                            }, '🔍 查看')
+                          : React.createElement('span', { style: { color: '#475569' } }, '-')
+                      )
+                    )
+                  )
+                )
+              )
+            )
+      )
+    );
+
+  /* ─── Render: Tokens ─── */
+  const renderTokens = () =>
+    React.createElement('div', null,
+      React.createElement('div', { className: 'stats-grid' },
+        React.createElement('div', { className: 'stat-card' },
+          React.createElement('div', { className: 'stat-value' }, totalSupply),
+          React.createElement('div', { className: 'stat-label' }, 'CC 总供应量')
+        ),
+        React.createElement('div', { className: 'stat-card' },
+          React.createElement('div', { className: 'stat-value' }, ccBalance),
+          React.createElement('div', { className: 'stat-label' }, '我的 CC 余额')
+        ),
+        React.createElement('div', { className: 'stat-card' },
+          React.createElement('div', { className: 'stat-value' }, totalRetired),
+          React.createElement('div', { className: 'stat-label' }, '已抵消总量')
+        )
+      ),
+      React.createElement('div', { className: 'panel' },
+        React.createElement('h3', null, '💰 CarbonCredit (CC) — 碳信用代币操作'),
+        React.createElement('p', { className: 'panel-desc' },
+          'CC 代币代表碳排放信用额度，1 CC = 1 吨 CO₂ 减排量。企业减排获得 CC，可出售或抵消碳排放。'
+        ),
+        React.createElement('div', { className: 'action-row' },
+          React.createElement('button', {
+            className: 'btn btn-green',
+            onClick: issueCredit,
+            disabled: loading.issue,
+            'data-tooltip': '发行 1000 CC 到你的钱包'
+          }, loading.issue ? React.createElement('span', { className: 'spinner' }) : null, '🏭 发行 1000 CC'),
+          React.createElement('button', {
+            className: 'btn btn-yellow',
+            onClick: retireCredit,
+            disabled: loading.retire,
+            'data-tooltip': '销毁 500 CC 抵消碳排放'
+          }, loading.retire ? React.createElement('span', { className: 'spinner' }) : null, '♻️ 抵消 500 CC'),
+          React.createElement('button', {
+            className: 'btn btn-blue',
+            onClick: transferCredit,
+            disabled: loading.transfer,
+            'data-tooltip': '转账 CC 到其他地址'
+          }, loading.transfer ? React.createElement('span', { className: 'spinner' }) : null, '💸 转账 CC')
+        )
+      )
+    );
+
+  /* ─── Render: Chain ─── */
+  const renderChain = () =>
+    React.createElement('div', null,
+      React.createElement('div', { className: 'panel' },
+        React.createElement('h3', null, '🔗 区块链实时浏览器 — 每个区块不可篡改'),
+        React.createElement('p', { className: 'panel-desc' },
+          '每个区块包含前一个区块的哈希，形成链式结构——任何篡改都会破坏整条链'
+        ),
+        React.createElement('div', { className: 'block-row' },
+          blocks.length ? blocks.map((b, i) =>
+            React.createElement('div', { key: i, className: 'block-card' },
+              React.createElement('div', { className: 'block-num' }, `Block #${b.number}`),
+              React.createElement('div', { className: 'block-hash' }, b.hash),
+              React.createElement('div', { className: 'block-meta' }, `${b.txs} tx | ${b.time}`),
+              React.createElement('div', { className: 'block-seal' }, '🔒 已封印')
+            )
+          ) : React.createElement(Spinner, { text: '加载区块数据...' })
+        )
+      ),
+      React.createElement('div', { className: 'panel' },
+        React.createElement('h3', null, '🔍 数据验证对比器 — 实时检测篡改'),
+        React.createElement('p', { className: 'panel-desc' },
+          '左侧是链上注册的原始数据，右侧输入新数据——比对 SHA-256 哈希是否一致'
+        ),
+        React.createElement('div', { className: 'verify-grid' },
+          React.createElement('div', { className: 'verify-original' },
+            React.createElement('div', { style: { fontSize: 11, color: '#64748b', marginBottom: 8 } }, '📌 已注册数据（链上哈希锚定）'),
+            React.createElement('div', { style: { fontSize: 14, color: '#e2e8f0', wordBreak: 'break-all' } }, dataValue),
+            React.createElement('div', { style: { fontSize: 10, color: '#a78bfa', marginTop: 8, fontFamily: 'monospace' } },
+              'SHA-256: ', ethers.keccak256(ethers.toUtf8Bytes(dataValue)).slice(0, 30), '...'
+            )
+          ),
+          React.createElement('div', { style: { textAlign: 'center', fontSize: 28 } }, '⚡'),
+          React.createElement('div', { className: 'verify-compare' },
+            React.createElement('div', { style: { fontSize: 11, color: '#64748b', marginBottom: 8 } }, '📝 待验证数据（输入新数据比对）'),
+            React.createElement('input', {
+              className: 'verify-input',
+              placeholder: '输入数据来验证…',
+              value: verifyInput,
+              onChange: e => setVerifyInput(e.target.value)
+            }),
+            React.createElement('button', {
+              className: 'btn btn-yellow',
+              style: { marginTop: 8 },
+              onClick: verifyHash
+            }, '🔍 验证')
+          )
+        ),
+        verifyResult && React.createElement('div', { className: `verify-result ${verifyResult.match ? 'pass' : 'fail'}` },
+          React.createElement('div', { className: 'status-icon' }, verifyResult.match ? '✅' : '❌'),
+          React.createElement('div', {
+            className: 'status-text',
+            style: { color: verifyResult.match ? '#22c55e' : '#ef4444' }
+          }, verifyResult.match ? '验证通过' : '验证失败'),
+          React.createElement('div', { className: 'status-desc' }, verifyResult.msg),
+          React.createElement('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginTop: 12, fontFamily: 'monospace', fontSize: 10 } },
+            React.createElement('div', { style: { background: 'rgba(15,23,42,0.8)', padding: 10, borderRadius: 8, wordBreak: 'break-all', border: '1px solid rgba(51,65,85,0.3)' } },
+              React.createElement('div', { style: { color: '#22c55e', fontWeight: 600, marginBottom: 4 } }, '原始哈希:'),
+              React.createElement('div', { style: { color: '#a78bfa' } }, verifyResult.hash1)
+            ),
+            React.createElement('div', { style: { background: 'rgba(15,23,42,0.8)', padding: 10, borderRadius: 8, wordBreak: 'break-all', border: '1px solid rgba(51,65,85,0.3)' } },
+              React.createElement('div', { style: { color: verifyResult.match ? '#22c55e' : '#ef4444', fontWeight: 600, marginBottom: 4 } }, '待验哈希:'),
+              React.createElement('div', { style: { color: verifyResult.match ? '#a78bfa' : '#ef4444' } }, verifyResult.hash2)
+            )
+          )
+        )
+      )
+    );
+
+  /* ─── Render: Consortium ─── */
+  const renderConsortium = () =>
+    React.createElement('div', { style: { background: 'transparent', border: 'none', padding: 0, margin: 0 } },
+      React.createElement('iframe', {
+        src: 'http://localhost:5001',
+        style: { width: '100%', height: 'calc(100vh - 160px)', border: '1px solid #334155', borderRadius: 12, background: '#0f172a' },
+        title: '联盟链可视化'
+      })
+    );
+
+  /* ─── Render: Data ─── */
+  const renderData = () =>
+    React.createElement('div', null,
+      React.createElement('div', { className: 'panel' },
+        React.createElement('h3', null, '📜 数据流通注册 (隐私网关 + IPFS + 链上哈希)'),
+        React.createElement('p', { style: { color: '#94a3b8', fontSize: 13, marginBottom: 12 } },
+          '🔐 隐私网关: localhost:9000 — 数据加密脱敏 → 哈希锚定上链 → 原始数据链下存储'
+        ),
+        React.createElement('div', { className: 'action-row' },
+          React.createElement('input', {
+            placeholder: '数据名称',
+            value: dataName,
+            onChange: e => setDataName(e.target.value)
+          }),
+          React.createElement('input', {
+            placeholder: '数据值 (如: 北京PM2.5=35)',
+            value: dataValue,
+            onChange: e => setDataValue(e.target.value)
+          }),
+          React.createElement('button', {
+            className: 'btn btn-green',
+            onClick: registerData,
+            disabled: loading.registerData,
+            'data-tooltip': '通过隐私网关处理数据并上链'
+          }, loading.registerData ? React.createElement('span', { className: 'spinner' }) : null, '📝 隐私处理+上链'),
+          React.createElement('button', {
+            className: 'btn btn-purple',
+            onClick: verifyData,
+            disabled: loading.verifyData,
+            'data-tooltip': '通过隐私网关验证链上数据'
+          }, loading.verifyData ? React.createElement('span', { className: 'spinner' }) : null, '🔍 网关验证')
+        )
+      ),
+
+      /* IPFS File Upload */
+      React.createElement('div', { className: 'panel' },
+        React.createElement('h3', null, '📤 IPFS 文件上传 — 碳报告存证'),
+        React.createElement('p', { className: 'panel-desc' },
+          '上传碳排放报告文件到 IPFS，获取不可篡改的内容标识符 (CID)'
+        ),
+        React.createElement('div', { className: 'action-row', style: { marginBottom: 12 } },
+          React.createElement('input', {
+            type: 'file',
+            id: 'ipfs-file-input',
+            onChange: handleIpfsFileChange,
+            style: {
+              background: 'rgba(15,23,42,0.8)',
+              border: '1px solid rgba(51,65,85,0.5)',
+              color: '#e2e8f0',
+              padding: '8px 12px',
+              borderRadius: 10,
+              fontSize: 13,
+              width: 'auto',
+              maxWidth: 250
+            }
+          }),
+          React.createElement('button', {
+            className: 'btn btn-blue',
+            onClick: uploadToIpfs,
+            disabled: loading.ipfs || !ipfsFile,
+            'data-tooltip': '上传选中文件到本地 IPFS 节点'
+          }, loading.ipfs ? React.createElement('span', { className: 'spinner' }) : null, '📤 上传到 IPFS')
+        ),
+        ipfsFile && React.createElement('div', { style: { fontSize: 12, color: '#64748b', marginBottom: 8 } },
+          `已选择: ${ipfsFile.name} (${(ipfsFile.size / 1024).toFixed(1)} KB)`
+        ),
+        ipfsResult && React.createElement('div', { className: 'ipfs-result' },
+          React.createElement('label', null, '📌 IPFS CID'),
+          React.createElement('div', { className: 'cid-text' }, ipfsResult.cid),
+          React.createElement('label', null, '🌐 网关地址'),
+          React.createElement('a', {
+            className: 'gw-link',
+            href: ipfsResult.gatewayUrl,
+            target: '_blank',
+            rel: 'noopener noreferrer'
+          }, ipfsResult.gatewayUrl),
+          React.createElement('label', null, '📄 文件名'),
+          React.createElement('div', { style: { color: '#e2e8f0', fontSize: 13 } }, ipfsResult.name),
+          React.createElement('div', { style: { marginTop: 12, display: 'flex', gap: 8 } },
+            React.createElement('a', {
+              className: 'btn btn-sm btn-blue',
+              href: ipfsResult.gatewayUrl,
+              target: '_blank',
+              rel: 'noopener noreferrer'
+            }, '📂 查看文件'),
+            React.createElement('button', {
+              className: 'btn btn-sm btn-purple',
+              onClick: () => { navigator.clipboard.writeText(ipfsResult.cid); addToast('CID 已复制!', 'success'); }
+            }, '📋 复制 CID')
+          )
+        )
+      )
+    );
+
+  /* ─── Render: Audit ─── */
+  const renderAudit = () =>
+    React.createElement('div', { className: 'panel' },
+      React.createElement('h3', null, '📋 审计合规 (AuditCompliance)'),
+      React.createElement('p', { style: { color: '#94a3b8', fontSize: 13 } },
+        '提交排放报告 → 第三方审计 → 链上存证'
+      )
+    );
+
+  /* ─── Render ─── */
+  return React.createElement('div', null,
+    /* Header */
+    React.createElement('header', { className: 'header' },
+      React.createElement('h1', null, '⛓️ SmartCity DApp — Trusted Data Sandbox'),
+      React.createElement('div', { className: 'header-right' },
+        loading.connect
+          ? React.createElement('span', { className: 'wallet-connecting' },
+              React.createElement('span', { className: 'spinner' }),
+              '连接中...'
+            )
+          : account
+            ? React.createElement('span', {
+                className: 'wallet-connected',
+                onClick: () => setWalletModal(true),
+                'data-tooltip': '点击切换钱包'
+              },
+                walletMode === 'demo' ? '🧪' : '🦊',
+                ` ${account.slice(0, 6)}...${account.slice(-4)}`
+              )
+            : React.createElement('span', {
+                className: 'wallet-disconnected',
+                onClick: () => setWalletModal(true)
+              }, '🔌 未连接'),
+        account && React.createElement('button', {
+          className: 'btn btn-sm btn-red',
+          onClick: disconnectWallet,
+          'data-tooltip': '断开钱包连接'
+        }, '断开')
+      )
+    ),
+
+    /* Tabs */
+    React.createElement('nav', { className: 'tabs' },
+      ['dashboard', 'chain', 'consortium', 'tokens', 'carbon', 'data', 'audit'].map(t =>
+        React.createElement('button', {
+          key: t,
+          className: `tab ${tab === t ? 'active' : ''}`,
+          onClick: () => setTab(t)
+        },
+          t === 'dashboard' ? '📊 仪表盘' :
+          t === 'chain' ? '🔗 链浏览器' :
+          t === 'consortium' ? '⛓️ 联盟链' :
+          t === 'tokens' ? '💰 碳信用' :
+          t === 'carbon' ? '🌱 碳足迹' :
+          t === 'data' ? '📜 数据流通' : '📋 审计合规'
+        )
+      )
+    ),
+
+    /* Main Content */
+    React.createElement('main', { className: 'content' },
+      tab === 'dashboard' && renderDashboard(),
+      tab === 'carbon' && renderCarbonFootprint(),
+      tab === 'tokens' && renderTokens(),
+      tab === 'chain' && renderChain(),
+      tab === 'consortium' && renderConsortium(),
+      tab === 'data' && renderData(),
+      tab === 'audit' && renderAudit()
+    ),
+
+    /* Result Modal */
+    result && React.createElement('div', { className: 'result-box' },
+      React.createElement('h2', null, result.title),
+      React.createElement('p', { style: { whiteSpace: 'pre-line' } }, result.detail),
+      React.createElement('button', {
+        className: 'btn btn-purple',
+        style: { marginTop: 12 },
+        onClick: () => setResult(null)
+      }, '关闭')
+    ),
+
+    /* Toast Container */
+    React.createElement(Toast, { toasts, removeToast }),
+
+    /* Wallet Modal */
+    walletModal && React.createElement(WalletModal, {
+      onClose: () => setWalletModal(false),
+      onConnectDemo: connectDemo,
+      onConnectMetaMask: connectMetaMask
+    }),
+
+    /* Log Panel */
+    React.createElement('div', { className: 'log-panel' },
+      React.createElement('h3', null, '📋 操作日志'),
+      logs.map((l, i) =>
+        React.createElement('div', { key: i, className: `log-${l.type || 'info'}` },
+          React.createElement('span', { className: 'log-time' }, `[${l.time}]`),
+          React.createElement('span', null, l.msg)
+        )
+      )
+    )
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App));
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@babel/standalone/babel.min.js"></script>
+</body>
+</html>
     if(!dcContract) return;
     try {
       // 1. 先通过隐私网关计算哈希
