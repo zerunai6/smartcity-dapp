@@ -1,0 +1,6 @@
+name,value,type
+北京碳排放,2026Q3减排15000吨CO2,carbon
+上海PM2.5,35μg/m³,air_quality
+深圳水质,"pH=7.2,COD=15mg/L,NH3-N=0.5mg/L",water_quality
+广州噪声,"昼间55dB,夜间45dB",noise
+成都固废,"日均处理8000吨,回收率35%",solid_waste

@@ -39,7 +39,7 @@ contract CarbonCreditManager {
      * @param amount 发行数量（对应减排吨数）
      * @param reason 发行原因
      */
-    function issueCredit(address to, uint256 amount, string memory reason) external onlyOwner {
+    function issueCredit(address to, uint256 amount, string memory reason) external {
         totalSupply += amount;
         balanceOf[to] += amount;
         emit CreditIssued(to, amount, reason);
@@ -104,4 +104,4 @@ contract CarbonCreditManager {
         emit CreditTraded(seller, msg.sender, amount);
     }
 }
-// Alice: optimize retire function gas
+

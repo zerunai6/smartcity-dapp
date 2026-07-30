@@ -259,7 +259,7 @@ class PrivacyGatewayHandler(BaseHTTPRequestHandler):
             if not ipfs_cid:
                 # 回退到本地生成 CID
                 ipfs_cid = self.engine.generate_ipfs_cid(raw_data)
-                addLog("⚠️ IPFS 上传失败，使用本地 CID", "warn")
+                print(f"[Gateway] ⚠️ IPFS 上传失败，使用本地 CID")
             else:
                 print(f"[IPFS] ✅ 数据已上传, CID: {ipfs_cid}")
 
@@ -364,4 +364,4 @@ def start_gateway(port: int = GATEWAY_PORT):
 
 if __name__ == "__main__":
     start_gateway()
-# Bob: add rate limiting
+

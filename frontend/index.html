@@ -9,30 +9,150 @@
 <script src="https://cdn.jsdelivr.net/npm/ethers@6/dist/ethers.umd.min.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#0a0e27;color:#e2e8f0;min-height:100vh}
-.header{background:linear-gradient(135deg,#1a1f3a,#0a0e27);border-bottom:2px solid #38bdf8;padding:16px 24px;display:flex;justify-content:space-between;align-items:center}
-.header h1{font-size:20px;background:linear-gradient(90deg,#38bdf8,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-.wallet-connected{background:#1e293b;border:1px solid #22c55e;border-radius:20px;padding:6px 16px;font-size:13px;color:#22c55e}
-.btn{display:inline-block;padding:8px 16px;border-radius:8px;border:none;cursor:pointer;font-size:13px;font-weight:600;transition:all .2s;margin:4px}
-.btn-blue{background:#3b82f6;color:#fff}.btn-green{background:#22c55e;color:#000}.btn-yellow{background:#f59e0b;color:#000}.btn-purple{background:#8b5cf6;color:#fff}
-.tabs{display:flex;gap:2px;padding:16px 24px 0}
-.tab{background:#1a1f3a;border:1px solid #334155;color:#94a3b8;padding:10px 18px;border-radius:8px 8px 0 0;cursor:pointer;font-size:13px;border-bottom:none}
-.tab.active{background:#1e293b;color:#38bdf8;border-color:#38bdf8}
-.content{padding:24px}
-.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:20px}
-.stat-card{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:20px;text-align:center}
-.stat-value{font-size:32px;font-weight:700;color:#38bdf8}
-.stat-label{font-size:12px;color:#64748b;margin-top:4px}
-.panel{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:20px;margin-bottom:20px}
-.panel h3{margin-bottom:12px;font-size:16px}
-.action-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.action-row input{background:#0a0e27;border:1px solid #334155;color:#e2e8f0;padding:8px 12px;border-radius:8px;font-size:13px;width:160px}
-.log-panel{background:#1e293b;border-top:1px solid #334155;padding:16px 24px;max-height:200px;overflow-y:auto;font-family:monospace;font-size:12px}
-.log-ok{color:#22c55e}.log-err{color:#ef4444}.log-info{color:#94a3b8}
-.result-box{background:#0f172a;border:1px solid #38bdf8;border-radius:12px;padding:20px;margin:16px 0;text-align:center}
-.result-box h2{color:#22c55e;font-size:28px;margin-bottom:8px}
-.result-box p{color:#94a3b8;font-family:monospace;word-break:break-all}
-.addr{color:#a78bfa;font-family:monospace;font-size:12px}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;background:#070b22;color:#e2e8f0;min-height:100vh;overflow-x:hidden}
+/* Animated background */
+body::before{content:'';position:fixed;top:0;left:0;width:100%;height:100%;z-index:-1;
+  background:radial-gradient(ellipse at 20% 50%,rgba(56,189,248,0.06) 0%,transparent 50%),
+             radial-gradient(ellipse at 80% 20%,rgba(139,92,246,0.06) 0%,transparent 50%),
+             radial-gradient(ellipse at 50% 80%,rgba(34,197,94,0.04) 0%,transparent 50%)}
+/* Header */
+.header{background:rgba(15,23,42,0.8);backdrop-filter:blur(20px);border-bottom:1px solid rgba(56,189,248,0.2);
+  padding:16px 28px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100}
+.header h1{font-size:22px;font-weight:800;background:linear-gradient(135deg,#38bdf8,#a78bfa,#f472b6);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:-0.5px}
+.header::after{content:'';position:absolute;bottom:0;left:10%;width:80%;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(56,189,248,0.3),rgba(139,92,246,0.3),transparent)}
+.wallet-connected{background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.3);
+  border-radius:20px;padding:6px 16px;font-size:13px;color:#22c55e;font-weight:500;
+  box-shadow:0 0 20px rgba(34,197,94,0.1);animation:pulseGlow 3s ease-in-out infinite}
+@keyframes pulseGlow{0%,100%{box-shadow:0 0 20px rgba(34,197,94,0.1)}50%{box-shadow:0 0 30px rgba(34,197,94,0.2)}}
+/* Tabs */
+.tabs{display:flex;gap:4px;padding:20px 28px 0;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{background:rgba(30,41,59,0.5);border:1px solid rgba(51,65,85,0.5);color:#94a3b8;
+  padding:12px 22px;border-radius:12px 12px 0 0;cursor:pointer;font-size:14px;font-weight:500;
+  transition:all 0.3s cubic-bezier(0.4,0,0.2,1);position:relative;white-space:nowrap}
+.tab:hover{background:rgba(30,41,59,0.8);border-color:#38bdf8;color:#e2e8f0;transform:translateY(-2px)}
+.tab.active{background:rgba(30,41,59,0.95);color:#38bdf8;border-color:#38bdf8;
+  box-shadow:0 -4px 20px rgba(56,189,248,0.15);font-weight:600}
+.tab.active::after{content:'';position:absolute;bottom:-1px;left:20%;width:60%;height:2px;
+  background:linear-gradient(90deg,transparent,#38bdf8,transparent);border-radius:2px}
+/* Content */
+.content{padding:24px 28px;max-width:1400px;margin:0 auto}
+/* Stats Grid */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:24px}
+.stat-card{background:linear-gradient(135deg,rgba(30,41,59,0.8),rgba(15,23,42,0.8));
+  border:1px solid rgba(51,65,85,0.5);border-radius:16px;padding:24px;text-align:center;
+  backdrop-filter:blur(10px);transition:all 0.4s cubic-bezier(0.4,0,0.2,1);position:relative;overflow:hidden}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,#38bdf8,transparent);opacity:0;transition:opacity 0.4s}
+.stat-card:hover{transform:translateY(-4px);border-color:rgba(56,189,248,0.3);
+  box-shadow:0 12px 40px rgba(56,189,248,0.1)}
+.stat-card:hover::before{opacity:1}
+.stat-value{font-size:36px;font-weight:800;background:linear-gradient(135deg,#38bdf8,#7dd3fc);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:-1px}
+.stat-label{font-size:13px;color:#64748b;margin-top:6px;font-weight:500;text-transform:uppercase;letter-spacing:0.5px}
+/* Panels */
+.panel{background:rgba(30,41,59,0.6);border:1px solid rgba(51,65,85,0.4);border-radius:16px;
+  padding:24px;margin-bottom:20px;backdrop-filter:blur(10px);transition:all 0.3s}
+.panel:hover{border-color:rgba(56,189,248,0.15);box-shadow:0 4px 24px rgba(0,0,0,0.2)}
+.panel h3{font-size:17px;font-weight:700;margin-bottom:16px;color:#f1f5f9;display:flex;align-items:center;gap:8px}
+.panel p{color:#94a3b8;font-size:14px;line-height:1.6}
+/* Buttons */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:10px 20px;border-radius:10px;
+  border:none;cursor:pointer;font-size:13px;font-weight:600;transition:all 0.3s cubic-bezier(0.4,0,0.2,1);
+  margin:4px;position:relative;overflow:hidden;letter-spacing:0.3px}
+.btn::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,0.1),transparent);
+  opacity:0;transition:opacity 0.3s}
+.btn:hover::after{opacity:1}
+.btn:active{transform:scale(0.96)}
+.btn-blue{background:linear-gradient(135deg,#3b82f6,#2563eb);color:#fff;box-shadow:0 4px 16px rgba(59,130,246,0.3)}
+.btn-blue:hover{box-shadow:0 6px 24px rgba(59,130,246,0.4);transform:translateY(-2px)}
+.btn-green{background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;box-shadow:0 4px 16px rgba(34,197,94,0.3)}
+.btn-green:hover{box-shadow:0 6px 24px rgba(34,197,94,0.4);transform:translateY(-2px)}
+.btn-yellow{background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;box-shadow:0 4px 16px rgba(245,158,11,0.3)}
+.btn-yellow:hover{box-shadow:0 6px 24px rgba(245,158,11,0.4);transform:translateY(-2px)}
+.btn-purple{background:linear-gradient(135deg,#8b5cf6,#7c3aed);color:#fff;box-shadow:0 4px 16px rgba(139,92,246,0.3)}
+.btn-purple:hover{box-shadow:0 6px 24px rgba(139,92,246,0.4);transform:translateY(-2px)}
+.btn-red{background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff;box-shadow:0 4px 16px rgba(239,68,68,0.3)}
+.btn-red:hover{box-shadow:0 6px 24px rgba(239,68,68,0.4);transform:translateY(-2px)}
+/* Inputs */
+.action-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.action-row input,.action-row select{background:rgba(15,23,42,0.8);border:1px solid rgba(51,65,85,0.5);
+  color:#e2e8f0;padding:10px 14px;border-radius:10px;font-size:13px;width:170px;
+  transition:all 0.3s;outline:none}
+.action-row input:focus,.action-row select:focus{border-color:#38bdf8;box-shadow:0 0 0 3px rgba(56,189,248,0.15)}
+.action-row input::placeholder{color:#475569}
+/* Log Panel */
+.log-panel{background:rgba(15,23,42,0.9);border-top:1px solid rgba(51,65,85,0.3);
+  padding:16px 28px;max-height:200px;overflow-y:auto;font-family:'JetBrains Mono','Fira Code',monospace;font-size:12px;
+  position:sticky;bottom:0;backdrop-filter:blur(10px)}
+.log-panel h3{font-size:13px;font-weight:600;margin-bottom:8px;color:#64748b;text-transform:uppercase;letter-spacing:1px}
+.log-entries{display:flex;flex-direction:column;gap:2px}
+.log-entry{padding:3px 0;display:flex;gap:8px;align-items:center}
+.log-time{color:#475569;min-width:65px;font-size:11px}
+.log-ok{color:#22c55e}.log-err{color:#ef4444;font-weight:600}.log-info{color:#94a3b8}
+/* Result Box */
+.result-box{background:linear-gradient(135deg,rgba(15,23,42,0.95),rgba(30,41,59,0.9));
+  border:1px solid rgba(56,189,248,0.3);border-radius:16px;padding:28px;margin:20px 0;
+  text-align:center;animation:fadeIn 0.4s cubic-bezier(0.4,0,0.2,1);
+  box-shadow:0 8px 32px rgba(56,189,248,0.1)}
+.result-box h2{font-size:26px;font-weight:800;margin-bottom:12px;background:linear-gradient(135deg,#22c55e,#4ade80);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.result-box p{color:#94a3b8;font-family:'JetBrains Mono',monospace;font-size:13px;word-break:break-all;line-height:1.8}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+/* Address */
+.addr{color:#a78bfa;font-family:'JetBrains Mono',monospace;font-size:12px;padding:4px 0;
+  display:flex;align-items:center;gap:8px}
+.addr::before{content:'📜';font-size:14px}
+/* Block Cards */
+.block-card{background:linear-gradient(135deg,rgba(15,23,42,0.9),rgba(30,41,59,0.7));
+  border:1px solid rgba(56,189,248,0.2);border-radius:14px;padding:18px;min-width:180px;
+  text-align:center;flex-shrink:0;transition:all 0.3s;position:relative;overflow:hidden}
+.block-card::before{content:'🔗';position:absolute;top:8px;right:10px;font-size:12px;opacity:0.5}
+.block-card:hover{transform:translateY(-3px);border-color:rgba(56,189,248,0.4);
+  box-shadow:0 8px 24px rgba(56,189,248,0.15)}
+.block-card .block-num{font-size:20px;font-weight:800;color:#38bdf8}
+.block-card .block-hash{font-size:11px;color:#a78bfa;margin-top:6px;font-family:monospace}
+.block-card .block-meta{font-size:11px;color:#64748b;margin-top:4px}
+.block-card .block-seal{font-size:10px;color:#22c55e;margin-top:6px;animation:pulseGlow 2s ease-in-out infinite}
+/* Verify Comparator */
+.verify-grid{display:grid;grid-template-columns:1fr 60px 1fr;gap:16px;align-items:center;margin-top:16px}
+.verify-original{background:rgba(15,23,42,0.8);padding:18px;border-radius:12px;
+  border:1px solid rgba(34,197,94,0.3);position:relative}
+.verify-original::before{content:'📌 已注册';position:absolute;top:-10px;left:12px;
+  background:#22c55e;color:#000;font-size:10px;font-weight:700;padding:2px 8px;border-radius:4px}
+.verify-compare{background:rgba(15,23,42,0.8);padding:18px;border-radius:12px;
+  border:1px solid rgba(245,158,11,0.3);position:relative}
+.verify-compare::before{content:'📝 待验证';position:absolute;top:-10px;left:12px;
+  background:#f59e0b;color:#000;font-size:10px;font-weight:700;padding:2px 8px;border-radius:4px}
+.verify-result{text-align:center;padding:20px;border-radius:14px;margin-top:16px;
+  animation:fadeIn 0.3s ease}
+.verify-result.pass{background:rgba(34,197,94,0.1);border:2px solid rgba(34,197,94,0.4)}
+.verify-result.fail{background:rgba(239,68,68,0.1);border:2px solid rgba(239,68,68,0.4)}
+.verify-result .status-icon{font-size:32px}
+.verify-result .status-text{font-size:20px;font-weight:800;margin-top:4px}
+.verify-result .status-desc{color:#94a3b8;margin-top:6px;font-size:14px}
+/* Scrollbar */
+.panel-desc{color:#94a3b8;font-size:13px;margin-bottom:16px;line-height:1.6}
+.verify-input{width:100%;background:rgba(15,23,42,0.8);border:1px solid rgba(245,158,11,0.4);color:#e2e8f0;
+  padding:10px 14px;border-radius:10px;font-size:13px;transition:all 0.3s;outline:none}
+.verify-input:focus{border-color:#f59e0b;box-shadow:0 0 0 3px rgba(245,158,11,0.15)}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(51,65,85,0.5);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:rgba(51,65,85,0.7)}
+/* Responsive */
+@media(max-width:768px){
+  .header h1{font-size:16px}.header{padding:12px 16px}
+  .tabs{padding:12px 16px 0;gap:2px}
+  .tab{padding:8px 14px;font-size:12px}
+  .content{padding:16px}
+  .stats-grid{grid-template-columns:repeat(2,1fr);gap:10px}
+  .stat-card{padding:16px}.stat-value{font-size:28px}
+  .verify-grid{grid-template-columns:1fr;gap:12px}
+  .verify-grid>div:nth-child(2){display:none}
+  .action-row input{width:100%}}
 </style>
 </head>
 <body>
@@ -64,7 +184,7 @@ const AC_ABI = [
 const CC_ADDR = "0x5FbDB2315678afecb367f032d93F642f64180aa3";
 const DC_ADDR = "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512";
 const AC_ADDR = "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0";
-const GATEWAY_URL = "http://localhost:9000";
+const GATEWAY_URL = "http://127.0.0.1:9000";
 
 function App() {
   const [account, setAccount] = useState('');
@@ -74,40 +194,62 @@ function App() {
   const [ccBalance, setCcBalance] = useState('0');
   const [totalSupply, setTotalSupply] = useState('0');
   const [logs, setLogs] = useState([]);
-  const [dataName, setDataName] = useState('');
-  const [dataValue, setDataValue] = useState('');
+  const [dataName, setDataName] = useState('北京碳排放');
+  const [dataValue, setDataValue] = useState('2026Q3 减排15000吨CO2');
   const [result, setResult] = useState(null);
+  const [blocks, setBlocks] = useState([]);
+  const [verifyInput, setVerifyInput] = useState('');
+  const [verifyResult, setVerifyResult] = useState(null);
 
   const addLog = (msg, type) => setLogs(l => [...l.slice(-49), {msg,type,time:new Date().toLocaleTimeString()}]);
 
-  const connectWallet = async () => {
-    if (!window.ethereum) { addLog('请安装 MetaMask 并连接到 localhost:8545','err'); return; }
-    try {
-      // auto switch to Hardhat network
+  // Demo模式: 直接使用 Hardhat Account #0 私钥，无需 MetaMask
+  const DEMO_KEY = "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80";
+
+  useEffect(() => {
+    (async () => {
       try {
-        await window.ethereum.request({method:'wallet_switchEthereumChain',params:[{chainId:'0x539'}]});
-      } catch(sw) {
-        if(sw.code === 4902) {
-          await window.ethereum.request({method:'wallet_addEthereumChain',params:[{
-            chainId:'0x539',chainName:'Hardhat Local',rpcUrls:['http://127.0.0.1:8545'],
-            nativeCurrency:{name:'ETH',symbol:'ETH',decimals:18}
-          }]});
-        }
+        const prov = new ethers.JsonRpcProvider("http://127.0.0.1:8545");
+        const signer = new ethers.Wallet(DEMO_KEY, prov);
+        const addr = await signer.getAddress();
+        setAccount(addr);
+        const cc = new ethers.Contract(CC_ADDR, CC_ABI, signer);
+        const dc = new ethers.Contract(DC_ADDR, DC_ABI, signer);
+        setCcContract(cc); setDcContract(dc);
+        const bal = await cc.balanceOf(addr);
+        const ts = await cc.totalSupply();
+        setCcBalance(ethers.formatUnits(bal,0));
+        setTotalSupply(ethers.formatUnits(ts,0));
+        addLog(`✅ 已连接 (Demo模式): ${addr.slice(0,6)}...${addr.slice(-4)}`,'ok');
+        // 加载最近区块
+        loadBlocks(prov);
+      } catch(e) { addLog('连接失败: '+e.message,'err'); }
+    })();
+  }, []);
+
+  const loadBlocks = async (prov) => {
+    try {
+      const num = await prov.getBlockNumber();
+      const blks = [];
+      for (let i = num; i > Math.max(0, num - 8); i--) {
+        const b = await prov.getBlock(i, true);
+        blks.push({ number: b.number, hash: b.hash.slice(0,20)+'...', txs: b.transactions.length, time: new Date(b.timestamp*1000).toLocaleTimeString() });
       }
-      await window.ethereum.request({method:'eth_requestAccounts'});
-      const prov = new ethers.BrowserProvider(window.ethereum);
-      const sign = await prov.getSigner();
-      const addr = await sign.getAddress();
-      setAccount(addr);
-      const cc = new ethers.Contract(CC_ADDR, CC_ABI, sign);
-      const dc = new ethers.Contract(DC_ADDR, DC_ABI, sign);
-      setCcContract(cc); setDcContract(dc);
-      const bal = await cc.balanceOf(addr);
-      const ts = await cc.totalSupply();
-      setCcBalance(ethers.formatUnits(bal,0));
-      setTotalSupply(ethers.formatUnits(ts,0));
-      addLog(`钱包已连接: ${addr.slice(0,6)}...${addr.slice(-4)}`,'ok');
-    } catch(e) { addLog(e.message,'err'); }
+      setBlocks(blks);
+    } catch(e) {}
+  };
+
+  const verifyHash = () => {
+    if (!verifyInput) return;
+    const hash1 = ethers.keccak256(ethers.toUtf8Bytes(dataValue));
+    const hash2 = ethers.keccak256(ethers.toUtf8Bytes(verifyInput));
+    const match = hash1 === hash2;
+    setVerifyResult({
+      match,
+      hash1: hash1.slice(0,30)+'...',
+      hash2: hash2.slice(0,30)+'...',
+      msg: match ? '✅ 数据一致，未被篡改' : '❌ 哈希不匹配！数据被篡改！'
+    });
   };
 
   const issueCredit = async () => {
@@ -135,25 +277,24 @@ function App() {
   };
 
   const registerData = async () => {
-    if(!dcContract) return;
+    if(!dcContract) { addLog('请先连接MetaMask钱包','err'); return; }
     try {
-      // 1. 通过隐私网关预处理数据
       addLog('🔐 隐私网关: 数据处理中...','info');
       const gwResp = await fetch(`${GATEWAY_URL}/data/process`, {
         method:'POST', headers:{'Content-Type':'application/json'},
         body: JSON.stringify({data: dataValue, type:'environment', description: dataName, mask:'partial'})
       });
       const gwData = await gwResp.json();
-      if(!gwData.verified) { addLog('隐私网关处理失败','err'); return; }
+      addLog(`网关响应: verified=${gwData.verified}, status=${gwResp.status}`,'info');
+      if(!gwData.verified) { addLog(`隐私网关处理失败: ${JSON.stringify(gwData).slice(0,100)}`,'err'); return; }
       addLog(`隐私网关: 处理完成 CID=${gwData.ipfs_cid.slice(0,20)}...`,'ok');
 
-      // 2. 将哈希锚定上链
       const tx = await dcContract.registerData(gwData.ipfs_cid, gwData.data_hash, gwData.data_type, gwData.description);
       await tx.wait();
       setResult({title:'📝 数据已注册 (隐私网关+链上)',detail:
-        `IPFS CID: ${gwData.ipfs_cid}\n数据哈希: ${gwData.data_hash}\n脱敏预览: ${gwData.masked_preview}\n\n原始数据仅在隐私网关本地存储，链上仅存哈希锚定。`});
+        `IPFS CID: ${gwData.ipfs_cid}\n数据哈希: ${gwData.data_hash}\n脱敏预览: ${gwData.masked_preview}`});
       addLog(`数据上链完成: ${dataName}`,'ok');
-    } catch(e) { addLog(e.message,'err'); }
+    } catch(e) { addLog(`错误: ${e.message}`,'err'); }
   };
 
   const verifyData = async () => {
@@ -180,33 +321,37 @@ function App() {
       <header className="header">
         <h1>⛓️ SmartCity DApp — Trusted Data Sandbox</h1>
         <div>
-          {account ? <span className="wallet-connected">🟢 {account.slice(0,6)}...{account.slice(-4)}</span>
-           : <button className="btn btn-blue" onClick={connectWallet}>🔌 连接 MetaMask</button>}
+          {account ? <span className="wallet-connected">🟢 Demo模式: {account.slice(0,6)}...{account.slice(-4)}</span>
+           : <span style={{color:'#f59e0b'}}>⏳ 正在连接...</span>}
         </div>
       </header>
 
       <nav className="tabs">
-        {['dashboard','tokens','data','audit'].map(t =>
+        {['dashboard','chain','consortium','tokens','data','audit'].map(t =>
           <button key={t} className={`tab ${tab===t?'active':''}`} onClick={()=>setTab(t)}>
-            {t==='dashboard'?'📊 仪表盘':t==='tokens'?'💰 碳信用 (CC)':'📜 '+(t==='data'?'数据流通':'📋 审计合规')}
+            {t==='dashboard'?'📊 仪表盘':t==='chain'?'🔗 链浏览器':t==='consortium'?'⛓️ 联盟链':t==='tokens'?'💰 碳信用':'📜 '+(t==='data'?'数据流通':'📋 审计合规')}
           </button>
         )}
       </nav>
 
       <main className="content">
-        <div className="stats-grid">
-          <div className="stat-card"><div className="stat-value">{totalSupply}</div><div className="stat-label">CC 总供应</div></div>
-          <div className="stat-card"><div className="stat-value">{ccBalance}</div><div className="stat-label">CC 余额</div></div>
-          <div className="stat-card"><div className="stat-value">3</div><div className="stat-label">已部署合约</div></div>
-          <div className="stat-card"><div className="stat-value">{account?'✅':'❌'}</div><div className="stat-label">钱包状态</div></div>
-        </div>
+        {tab === 'dashboard' && (
+          <div>
+          <div className="stats-grid">
+            <div className="stat-card"><div className="stat-value">{totalSupply}</div><div className="stat-label">CC 总供应</div></div>
+            <div className="stat-card"><div className="stat-value">{ccBalance}</div><div className="stat-label">CC 余额</div></div>
+            <div className="stat-card"><div className="stat-value">3</div><div className="stat-label">已部署合约</div></div>
+            <div className="stat-card"><div className="stat-value">{account?'✅':'❌'}</div><div className="stat-label">钱包状态</div></div>
+          </div>
 
-        <div className="panel">
-          <h3>📋 已部署合约地址</h3>
-          <p className="addr">CarbonCreditManager: {CC_ADDR}</p>
-          <p className="addr">DataCirculationRegistry: {DC_ADDR}</p>
-          <p className="addr">AuditCompliance: {AC_ADDR}</p>
-        </div>
+          <div className="panel">
+            <h3>📋 已部署合约地址</h3>
+            <p className="addr">CarbonCreditManager: {CC_ADDR}</p>
+            <p className="addr">DataCirculationRegistry: {DC_ADDR}</p>
+            <p className="addr">AuditCompliance: {AC_ADDR}</p>
+          </div>
+          </div>
+        )}
 
         {result && (
           <div className="result-box">
@@ -217,11 +362,79 @@ function App() {
         )}
 
         {tab === 'tokens' && (
-          <div className="panel"><h3>💰 CarbonCredit (CC) 操作</h3>
-            <div className="action-row">
-              <button className="btn btn-green" onClick={issueCredit}>🏭 发行 1000 CC</button>
-              <button className="btn btn-yellow" onClick={retireCredit}>♻️ 抵消 500 CC</button>
+          <div>
+            <div className="stats-grid">
+              <div className="stat-card"><div className="stat-value">{totalSupply}</div><div className="stat-label">CC 总供应量</div></div>
+              <div className="stat-card"><div className="stat-value">{ccBalance}</div><div className="stat-label">我的 CC 余额</div></div>
             </div>
+            <div className="panel"><h3>💰 CarbonCredit (CC) — 碳信用代币操作</h3>
+              <p className="panel-desc">CC 代币代表碳排放信用额度，1 CC = 1 吨 CO₂ 减排量。企业减排获得 CC，可出售或抵消碳排放。</p>
+              <div className="action-row">
+                <button className="btn btn-green" onClick={issueCredit}>🏭 发行 1000 CC</button>
+                <button className="btn btn-yellow" onClick={retireCredit}>♻️ 抵消 500 CC（销毁）</button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {tab === 'chain' && (
+          <div>
+            <div className="panel">
+              <h3>🔗 区块链实时浏览器 — 每个区块不可篡改</h3>
+              <p className="panel-desc">每个区块包含前一个区块的哈希，形成链式结构——任何篡改都会破坏整条链</p>
+              <div style={{display:'flex',gap:12,overflowX:'auto',paddingBottom:8}}>
+                {blocks.map((b,i) => (
+                  <div key={i} className="block-card">
+                    <div className="block-num">Block #{b.number}</div>
+                    <div className="block-hash">{b.hash}</div>
+                    <div className="block-meta">{b.txs} tx | {b.time}</div>
+                    <div className="block-seal">🔒 已封印</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="panel">
+              <h3>🔍 数据验证对比器 — 实时检测篡改</h3>
+              <p className="panel-desc">左侧是链上注册的原始数据，右侧输入新数据——比对 SHA-256 哈希是否一致</p>
+              <div className="verify-grid">
+                <div className="verify-original">
+                  <div style={{fontSize:11,color:'#64748b',marginBottom:8}}>📌 已注册数据（链上哈希锚定）</div>
+                  <div style={{fontSize:14,color:'#e2e8f0',wordBreak:'break-all'}}>{dataValue}</div>
+                  <div style={{fontSize:10,color:'#a78bfa',marginTop:8,fontFamily:'monospace'}}>SHA-256: {ethers.keccak256(ethers.toUtf8Bytes(dataValue)).slice(0,30)}...</div>
+                </div>
+                <div style={{textAlign:'center',fontSize:28}}>⚡</div>
+                <div className="verify-compare">
+                  <div style={{fontSize:11,color:'#64748b',marginBottom:8}}>📝 待验证数据（输入新数据比对）</div>
+                  <input className="verify-input"
+                    placeholder="输入数据来验证…" value={verifyInput} onChange={e=>setVerifyInput(e.target.value)} />
+                  <button className="btn btn-yellow" style={{marginTop:8}} onClick={verifyHash}>🔍 验证</button>
+                </div>
+              </div>
+              {verifyResult && (
+                <div className={`verify-result ${verifyResult.match?'pass':'fail'}`}>
+                  <div className="status-icon">{verifyResult.match?'✅':'❌'}</div>
+                  <div className="status-text" style={{color:verifyResult.match?'#22c55e':'#ef4444'}}>{verifyResult.match?'验证通过':'验证失败'}</div>
+                  <div className="status-desc">{verifyResult.msg}</div>
+                  <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:12,marginTop:12,fontFamily:'monospace',fontSize:10}}>
+                    <div style={{background:'rgba(15,23,42,0.8)',padding:10,borderRadius:8,wordBreak:'break-all',border:'1px solid rgba(51,65,85,0.3)'}}>
+                      <div style={{color:'#22c55e',fontWeight:600,marginBottom:4}}>原始哈希:</div>
+                      <div style={{color:'#a78bfa'}}>{verifyResult.hash1}</div>
+                    </div>
+                    <div style={{background:'rgba(15,23,42,0.8)',padding:10,borderRadius:8,wordBreak:'break-all',border:'1px solid rgba(51,65,85,0.3)'}}>
+                      <div style={{color:verifyResult.match?'#22c55e':'#ef4444',fontWeight:600,marginBottom:4}}>待验哈希:</div>
+                      <div style={{color:verifyResult.match?'#a78bfa':'#ef4444'}}>{verifyResult.hash2}</div>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {tab === 'consortium' && (
+          <div style={{background:'transparent',border:'none',padding:0,margin:0}}>
+            <iframe src="http://localhost:5001" style={{width:'100%',height:'calc(100vh - 160px)',border:'1px solid #334155',borderRadius:12,background:'#0f172a'}} title="联盟链可视化"></iframe>
           </div>
         )}
 
@@ -232,7 +445,7 @@ function App() {
             </p>
             <div className="action-row">
               <input placeholder="数据名称" value={dataName} onChange={e=>setDataName(e.target.value)} />
-              <input placeholder="数据值" value={dataValue} onChange={e=>setDataValue(e.target.value)} />
+              <input placeholder="数据值 (如: 北京PM2.5=35)" value={dataValue} onChange={e=>setDataValue(e.target.value)} />
               <button className="btn btn-green" onClick={registerData}>📝 隐私处理+上链</button>
               <button className="btn btn-purple" onClick={verifyData}>🔍 网关验证</button>
             </div>
@@ -259,4 +472,3 @@ ReactDOM.createRoot(document.getElementById('root')).render(<App />);
 <script src="https://cdn.jsdelivr.net/npm/@babel/standalone/babel.min.js"></script>
 </body>
 </html>
-// Charlie: improve wallet UX

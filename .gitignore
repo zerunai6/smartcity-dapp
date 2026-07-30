@@ -8,3 +8,6 @@ dist/
 *.log
 .DS_Store
 privacy_gateway/data_store/
+consortium_data/
+__pycache__/
+*.pyc
