@@ -84,6 +84,8 @@ body::before{content:'';position:fixed;top:0;left:0;width:100%;height:100%;z-ind
 .btn-yellow:hover:not(:disabled){box-shadow:0 6px 24px rgba(245,158,11,0.4);transform:translateY(-2px)}
 .btn-purple{background:linear-gradient(135deg,#8b5cf6,#7c3aed);color:#fff;box-shadow:0 4px 16px rgba(139,92,246,0.3)}
 .btn-purple:hover:not(:disabled){box-shadow:0 6px 24px rgba(139,92,246,0.4);transform:translateY(-2px)}
+.btn-cyan{background:linear-gradient(135deg,#06b6d4,#0891b2);color:#fff;box-shadow:0 4px 16px rgba(6,182,212,0.3)}
+.btn-cyan:hover:not(:disabled){box-shadow:0 6px 24px rgba(6,182,212,0.4);transform:translateY(-2px)}
 .btn-red{background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff;box-shadow:0 4px 16px rgba(239,68,68,0.3)}
 .btn-red:hover:not(:disabled){box-shadow:0 6px 24px rgba(239,68,68,0.4);transform:translateY(-2px)}
 .btn-sm{padding:6px 12px;font-size:11px}
@@ -1090,6 +1092,18 @@ function App() {
     });
   };
 
+  /* ─── Generate Unique Demo Data ─── */
+  const generateDemoData = () => {
+    const d = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    const ts = `${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`;
+    const amount = Math.floor(10000 + Math.random() * 9000);
+    setDataName(`环境监测-${ts}`);
+    setDataValue(`2026Q3 减排${amount}吨CO2-${ts}`);
+    addLog(`🎲 已生成唯一演示数据 (${ts})，可安全上链`, 'info');
+    addToast('已生成唯一新数据，注册不会重复', 'success');
+  };
+
   /* ─── Verify Data On-chain ─── */
   const verifyData = async () => {
     if (!dcContract) { addToast('请先连接钱包', 'warning'); return; }
@@ -1724,7 +1738,12 @@ function App() {
             onClick: verifyData,
             disabled: loading.verifyData,
             'data-tooltip': '通过隐私网关验证链上数据'
-          }, loading.verifyData ? React.createElement('span', { className: 'spinner' }) : null, '🔍 网关验证')
+          }, loading.verifyData ? React.createElement('span', { className: 'spinner' }) : null, '🔍 网关验证'),
+          React.createElement('button', {
+            className: 'btn btn-cyan',
+            onClick: generateDemoData,
+            'data-tooltip': '一键生成时间戳唯一的新数据，避免重复注册'
+          }, '🎲 生成新数据')
         )
       ),
 
