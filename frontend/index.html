@@ -368,6 +368,7 @@ const DC_ABI = [
   "function registerData(string ipfsCid, bytes32 dataHash, string dataType, string description)",
   "function verifyData(bytes32) view returns (bool,string,address,string)",
   "function recordCount() view returns (uint256)",
+  "function registry(bytes32) view returns (address registrar, string ipfsCid, bytes32 dataHash, string dataType, string description, uint256 registeredAt, uint256 updatedAt, bool exists)",
 ];
 const AC_ABI = [
   "function submitReport(string orgName, string period, bytes32 dataHash, string ipfsCid) returns (uint256)",
@@ -1053,6 +1054,17 @@ function App() {
           return;
         }
         addLog(`隐私网关: 处理完成 CID=${(gwData.ipfs_cid || '').slice(0, 20)}...`, 'ok');
+        // ① 链上预检查：相同内容哈希已被锚定 → 直接友好提示，避免钱包确认后 revert
+        const dup = await dcContract.registry(gwData.data_hash);
+        if (dup && dup.exists) {
+          addLog(`⚠️ 数据内容已在链上注册 (${dataName})，跳过重复提交`, 'warn');
+          addToast('该数据内容已在链上注册过，无需重复上链', 'warning');
+          setResult({
+            title: '📝 数据已存在（防重复存证）',
+            detail: `相同内容的哈希已锚定在链上:\n数据哈希: ${gwData.data_hash}\n脱敏预览: ${gwData.masked_preview}\n\n请修改数据内容后再提交新的记录。`
+          });
+          return;
+        }
         await runTx(async () =>
           dcContract.registerData(gwData.ipfs_cid, gwData.data_hash, gwData.data_type, gwData.description)
         , {
@@ -1067,8 +1079,13 @@ function App() {
           }
         });
       } catch (e) {
-        addLog(`错误: ${e.message}`, 'err');
-        addToast('数据注册失败: ' + e.message, 'error');
+        const msg = (e && e.message) || String(e);
+        // ② 兜底：若合约仍返回重复注册 revert，转为清晰中文提示
+        const friendly = msg.includes('Data already registered')
+          ? '该数据内容已在链上注册过（防重复存证），请修改数据内容后重试'
+          : msg;
+        addLog(`错误: ${friendly}`, 'err');
+        addToast('数据注册失败: ' + friendly, 'error');
       }
     });
   };
