@@ -7,8 +7,8 @@
 <script src="https://cdn.jsdelivr.net/npm/react@18/umd/react.production.min.js" crossorigin></script>
 <script src="https://cdn.jsdelivr.net/npm/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
 <script src="https://cdn.jsdelivr.net/npm/ethers@6/dist/ethers.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@babel/standalone/babel.min.js"></script>
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
 body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;background:#070b22;color:#e2e8f0;min-height:100vh;overflow-x:hidden}
 /* Animated background */
 body::before{content:'';position:fixed;top:0;left:0;width:100%;height:100%;z-index:-1;
@@ -155,15 +155,19 @@ body::before{content:'';position:fixed;top:0;left:0;width:100%;height:100%;z-ind
 .block-card .block-meta{font-size:11px;color:#64748b;margin-top:4px}
 .block-card .block-seal{font-size:10px;color:#22c55e;margin-top:6px}
 /* Verify Comparator */
-.verify-grid{display:grid;grid-template-columns:1fr 60px 1fr;gap:16px;align-items:center;margin-top:16px}
+.verify-grid{display:grid;grid-template-columns:1fr 60px 1fr;gap:16px;align-items:stretch;margin-top:16px}
 .verify-original{background:rgba(15,23,42,0.8);padding:18px;border-radius:12px;
-  border:1px solid rgba(34,197,94,0.3);position:relative}
+  border:1px solid rgba(34,197,94,0.3);position:relative;display:flex;flex-direction:column;
+  justify-content:space-between;min-height:150px;height:100%;overflow:hidden}
 .verify-original::before{content:'📌 已注册';position:absolute;top:-10px;left:12px;
   background:#22c55e;color:#000;font-size:10px;font-weight:700;padding:2px 8px;border-radius:4px}
 .verify-compare{background:rgba(15,23,42,0.8);padding:18px;border-radius:12px;
-  border:1px solid rgba(245,158,11,0.3);position:relative}
+  border:1px solid rgba(245,158,11,0.3);position:relative;display:flex;flex-direction:column;
+  justify-content:space-between;min-height:150px;height:100%;overflow:hidden}
 .verify-compare::before{content:'📝 待验证';position:absolute;top:-10px;left:12px;
   background:#f59e0b;color:#000;font-size:10px;font-weight:700;padding:2px 8px;border-radius:4px}
+.verify-compare .verify-input{width:100%;margin-bottom:8px;flex:0 0 auto}
+.verify-compare .btn{margin-left:0;align-self:flex-start}
 .verify-result{text-align:center;padding:20px;border-radius:14px;margin-top:16px;
   animation:fadeIn 0.3s ease}
 .verify-result.pass{background:rgba(34,197,94,0.1);border:2px solid rgba(34,197,94,0.4)}
@@ -249,6 +253,83 @@ body::before{content:'';position:fixed;top:0;left:0;width:100%;height:100%;z-ind
 /* Explorer link */
 .exp-link{color:#38bdf8;text-decoration:none;font-size:11px;display:inline-flex;align-items:center;gap:4px}
 .exp-link:hover{text-decoration:underline}
+/* ─── SVG Charts (self-drawn, no external lib) ─── */
+.chart-wrap{background:rgba(30,41,59,0.5);border:1px solid rgba(51,65,85,0.4);border-radius:16px;
+  padding:20px;margin-bottom:20px;backdrop-filter:blur(10px)}
+.chart-wrap h4{font-size:15px;font-weight:700;margin-bottom:16px;color:#f1f5f9;display:flex;align-items:center;gap:8px}
+.chart-sub{color:#64748b;font-size:12px;margin:-10px 0 14px;line-height:1.5}
+.trend-svg{width:100%;height:auto;display:block}
+.trend-line{fill:none;stroke:url(#trendStroke);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.trend-area{fill:url(#trendFill);opacity:0;transition:opacity 1s ease .9s}
+.trend-area.show{opacity:1}
+.trend-grid{stroke:rgba(51,65,85,0.25);stroke-dasharray:3 5}
+.trend-label{fill:#64748b;font-size:10px}
+.trend-dot{fill:#38bdf8;opacity:0;transition:opacity .4s ease}
+.trend-dot.show{opacity:1}
+.trend-peak{fill:#f59e0b}
+/* ─── Donut Chart ─── */
+.donut-wrap{display:flex;align-items:center;gap:30px;flex-wrap:wrap}
+.donut-legend{display:flex;flex-direction:column;gap:12px;flex:1;min-width:220px}
+.donut-legend-item{display:flex;align-items:center;gap:10px;font-size:13px;color:#94a3b8}
+.donut-legend-dot{width:12px;height:12px;border-radius:4px;flex-shrink:0}
+.donut-legend-val{margin-left:auto;font-weight:700;color:#e2e8f0;font-family:'JetBrains Mono',monospace}
+.donut-legend-pct{color:#475569;font-size:11px;min-width:44px;text-align:right}
+.donut-seg{transition:stroke-dasharray 1.1s cubic-bezier(.4,0,.2,1),stroke-dashoffset 1.1s cubic-bezier(.4,0,.2,1)}
+.donut-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+.donut-center-num{font-size:22px;font-weight:800;color:#e2e8f0;font-family:'JetBrains Mono',monospace}
+.donut-center-lbl{font-size:10px;color:#64748b;margin-top:2px;letter-spacing:.5px}
+/* ─── Tx Status Overlay (三段式状态反馈) ─── */
+.tx-overlay{position:fixed;bottom:92px;left:50%;transform:translateX(-50%);z-index:900;
+  background:rgba(15,23,42,0.97);border:1px solid rgba(56,189,248,0.3);border-radius:16px;
+  padding:16px 22px;min-width:320px;max-width:92vw;box-shadow:0 16px 48px rgba(0,0,0,.5);
+  display:flex;flex-direction:column;gap:10px;animation:slideUp .35s cubic-bezier(.4,0,.2,1);backdrop-filter:blur(16px)}
+.tx-overlay.confirming{border-color:rgba(245,158,11,.45)}
+.tx-overlay.pending{border-color:rgba(56,189,248,.45)}
+.tx-overlay.success{border-color:rgba(34,197,94,.45)}
+.tx-overlay.failed{border-color:rgba(239,68,68,.45)}
+@keyframes slideUp{from{opacity:0;transform:translate(-50%,24px)}to{opacity:1;transform:translate(-50%,0)}}
+.tx-overlay-head{display:flex;align-items:center;gap:10px;font-weight:700;font-size:14px;color:#f1f5f9}
+.tx-overlay-hash{font-family:'JetBrains Mono',monospace;font-size:12px;color:#38bdf8;text-decoration:none;word-break:break-all;display:inline-flex;align-items:center;gap:6px}
+.tx-overlay-hash:hover{text-decoration:underline}
+.tx-overlay-err{color:#ef4444;font-size:12px;word-break:break-all;line-height:1.5}
+.tx-progress{display:flex;gap:6px;align-items:center}
+.tx-progress .lbl{font-size:10px;color:#64748b;margin-right:4px}
+.tx-dot{width:8px;height:8px;border-radius:50%;background:#334155;transition:all .3s}
+.tx-dot.done{background:#22c55e;box-shadow:0 0 6px rgba(34,197,94,.5)}
+.tx-dot.active{background:#f59e0b;box-shadow:0 0 8px rgba(245,158,11,.7);animation:pulseDot 1s ease-in-out infinite}
+@keyframes pulseDot{0%,100%{transform:scale(1)}50%{transform:scale(1.35)}}
+.tx-overlay-actions{display:flex;gap:8px;margin-top:2px}
+/* ─── Chain badge ─── */
+.chain-badge{background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.3);color:#60a5fa;
+  border-radius:20px;padding:6px 14px;font-size:12px;font-weight:500;white-space:nowrap;display:flex;align-items:center;gap:6px}
+/* ─── Carbon Marketplace ─── */
+.market-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.market-table{width:100%;border-collapse:collapse;font-size:12px}
+.market-table th{text-align:left;padding:9px 10px;color:#64748b;font-weight:600;font-size:11px;
+  text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid rgba(51,65,85,.3);white-space:nowrap}
+.market-table td{padding:9px 10px;border-bottom:1px solid rgba(51,65,85,.15);color:#cbd5e1;white-space:nowrap}
+.market-table tr:hover td{background:rgba(56,189,248,.05)}
+.market-seller{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#a78bfa;font-weight:600}
+.market-seller::before{content:'🏢';font-size:12px}
+.market-price{color:#f59e0b;font-family:'JetBrains Mono',monospace;font-weight:600}
+.market-amt{color:#38bdf8;font-family:'JetBrains Mono',monospace;font-weight:600}
+.market-empty{color:#475569;text-align:center;padding:24px;font-size:13px}
+.market-form{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.market-summary{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px}
+.market-summary .sum-item{flex:1;min-width:120px;background:rgba(15,23,42,.7);border:1px solid rgba(51,65,85,.3);
+  border-radius:10px;padding:12px;text-align:center}
+.market-summary .sum-item .num{font-size:18px;font-weight:800;color:#38bdf8;font-family:'JetBrains Mono',monospace}
+.market-summary .sum-item .lbl{font-size:11px;color:#64748b;margin-top:2px}
+/* ─── Slashing / challenge panel ─── */
+.challenge-panel{background:linear-gradient(135deg,rgba(239,68,68,.06),rgba(15,23,42,.4));
+  border:1px solid rgba(239,68,68,.25);border-radius:14px;padding:18px;margin-top:8px}
+.challenge-panel h5{font-size:13px;font-weight:700;color:#fca5a5;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.challenge-panel p,.challenge-panel li{color:#94a3b8;font-size:12px;line-height:1.7}
+.challenge-panel ul{margin:0;padding-left:18px}
+.challenge-panel b{color:#f87171}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:600}
+.chip-danger{background:rgba(239,68,68,.12);color:#f87171;border:1px solid rgba(239,68,68,.3)}
+.chip-safe{background:rgba(34,197,94,.12);color:#4ade80;border:1px solid rgba(34,197,94,.3)}
 /* Responsive */
 @media(max-width:768px){
   .header h1{font-size:16px}.header{padding:12px 16px}
@@ -261,6 +342,7 @@ body::before{content:'';position:fixed;top:0;left:0;width:100%;height:100%;z-ind
   .verify-grid>div:nth-child(2){display:none}
   .action-row input{width:100%}
   .cf-grid{grid-template-columns:1fr}
+  .market-grid{grid-template-columns:1fr}
   .modal-box{padding:24px;width:95%}
   .header-right{gap:6px}
   .wallet-connected,.wallet-disconnected{font-size:11px;padding:4px 10px}}
@@ -292,10 +374,16 @@ const AC_ABI = [
   "function approveReport(uint256 reportId)",
   "function getReportStatus(uint256) view returns (uint8,address,string,uint256)",
 ];
+const CM_ABI = [
+  "function placeOrder(uint256 amount, uint256 price) returns (uint256)",
+  "function fillOrder(uint256 orderId, uint256 amount) returns (bool)",
+  "function totalOrders() view returns (uint256)",
+];
 
 const CC_ADDR = "0x5FbDB2315678afecb367f032d93F642f64180aa3";
 const DC_ADDR = "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512";
 const AC_ADDR = "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0";
+const CM_ADDR = "0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9"; // CarbonMarketplace (若未部署则本地模拟)
 const GATEWAY_URL = "http://127.0.0.1:9000";
 const EXPLORER_URL = "http://127.0.0.1:8545";
 
@@ -334,13 +422,24 @@ function Spinner({ text }) {
 }
 
 /* ──────────────── Wallet Modal ──────────────── */
-function WalletModal({ onClose, onConnectDemo, onConnectMetaMask }) {
+function WalletModal({ onClose, onConnectDemo, onConnectMetaMask, connecting }) {
+  const disabled = connecting ? { opacity: 0.6, pointerEvents: 'none' } : {};
   return React.createElement('div', { className: 'modal-overlay', onClick: onClose },
     React.createElement('div', { className: 'modal-box', onClick: e => e.stopPropagation() },
-      React.createElement('h3', null, '🔌 连接钱包'),
-      React.createElement('p', null, '选择连接方式以开始与区块链交互'),
+      React.createElement('h3', null, connecting ? '⏳ 正在连接...' : '🔌 连接钱包'),
+      React.createElement('p', null,
+        connecting
+          ? '正在等待钱包响应，请在弹出的窗口中确认...'
+          : '选择连接方式以开始与区块链交互'
+      ),
 
-      React.createElement('div', { className: 'modal-option', onClick: onConnectDemo },
+      connecting &&
+      React.createElement('div', { className: 'loading-overlay', style: { padding: '10px 0 16px' } },
+        React.createElement('div', { className: 'spinner spinner-lg' }),
+        React.createElement('span', null, '连接中，请稍候...')
+      ),
+
+      React.createElement('div', { className: 'modal-option', style: disabled, onClick: connecting ? null : onConnectDemo },
         React.createElement('span', { className: 'modal-option-icon' }, '🧪'),
         React.createElement('div', null,
           React.createElement('div', { className: 'modal-option-title' }, 'Demo 模式 (自动连接)'),
@@ -348,7 +447,7 @@ function WalletModal({ onClose, onConnectDemo, onConnectMetaMask }) {
         )
       ),
 
-      React.createElement('div', { className: 'modal-option', onClick: onConnectMetaMask },
+      React.createElement('div', { className: 'modal-option', style: disabled, onClick: connecting ? null : onConnectMetaMask },
         React.createElement('span', { className: 'modal-option-icon' }, '🦊'),
         React.createElement('div', null,
           React.createElement('div', { className: 'modal-option-title' }, 'MetaMask'),
@@ -360,7 +459,207 @@ function WalletModal({ onClose, onConnectDemo, onConnectMetaMask }) {
         className: 'btn btn-purple',
         style: { width: '100%', justifyContent: 'center', marginTop: 8 },
         onClick: onClose
-      }, '取消')
+      }, connecting ? '取消连接' : '取消')
+    )
+  );
+}
+
+/* ──────────────── Carbon Trend Line Chart (self-drawn SVG) ──────────────── */
+function TrendChart({ animate }) {
+  const months = ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
+  // 模拟 12 个月碳排放量 (吨 CO2)，总体呈下降趋势 (减排)
+  const values = [4200, 3980, 4120, 3760, 3580, 3650, 3380, 3240, 3090, 2910, 2750, 2620];
+  const W = 660, H = 260;
+  const PAD = { l: 46, r: 18, t: 18, b: 32 };
+  const max = 5000, min = 0;
+  const iw = W - PAD.l - PAD.r, ih = H - PAD.t - PAD.b;
+  const x = i => PAD.l + (iw * i) / (months.length - 1);
+  const y = v => PAD.t + ih - (ih * (v - min)) / (max - min);
+  const pts = values.map((v, i) => [x(i), y(v)]);
+  const linePath = pts.map((p, i) => (i === 0 ? 'M' : 'L') + p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+  const areaPath = linePath + ' L' + x(months.length - 1).toFixed(1) + ',' + (PAD.t + ih) + ' L' + PAD.l + ',' + (PAD.t + ih) + ' Z';
+  const yTicks = [0, 1000, 2000, 3000, 4000, 5000];
+  const maxIdx = values.indexOf(Math.max(...values));
+
+  return React.createElement('svg', { viewBox: `0 0 ${W} ${H}`, className: 'trend-svg' },
+    React.createElement('defs', null,
+      React.createElement('linearGradient', { id: 'trendStroke', x1: '0', y1: '0', x2: '1', y2: '0' },
+        React.createElement('stop', { offset: '0%', stopColor: '#38bdf8' }),
+        React.createElement('stop', { offset: '100%', stopColor: '#22c55e' })
+      ),
+      React.createElement('linearGradient', { id: 'trendFill', x1: '0', y1: '0', x2: '0', y2: '1' },
+        React.createElement('stop', { offset: '0%', stopColor: 'rgba(56,189,248,0.35)' }),
+        React.createElement('stop', { offset: '100%', stopColor: 'rgba(56,189,248,0)' })
+      )
+    ),
+    /* Y grid + labels */
+    yTicks.map(t =>
+      React.createElement('g', { key: t },
+        React.createElement('line', {
+          x1: PAD.l, y1: y(t), x2: W - PAD.r, y2: y(t),
+          className: 'trend-grid'
+        }),
+        React.createElement('text', { x: PAD.l - 8, y: y(t) + 3, className: 'trend-label', textAnchor: 'end' },
+          t === 0 ? '0' : (t / 1000) + 'k'
+        )
+      )
+    ),
+    /* X labels */
+    months.map((m, i) =>
+      React.createElement('text', {
+        key: i,
+        x: x(i), y: H - 8,
+        className: 'trend-label',
+        textAnchor: i === 0 ? 'start' : i === months.length - 1 ? 'end' : 'middle'
+      }, m)
+    ),
+    /* Area fill (fades in after line draws) */
+    React.createElement('path', { d: areaPath, className: 'trend-area' + (animate ? ' show' : '') }),
+    /* Animated line draw */
+    React.createElement('path', {
+      d: linePath,
+      className: 'trend-line',
+      pathLength: 1,
+      style: {
+        strokeDasharray: 1,
+        strokeDashoffset: animate ? 0 : 1,
+        transition: 'stroke-dashoffset 2s cubic-bezier(.4,0,.2,1)'
+      }
+    }),
+    /* Data dots */
+    pts.map((p, i) =>
+      React.createElement('circle', {
+        key: i,
+        cx: p[0], cy: p[1], r: 4,
+        className: 'trend-dot' + (animate ? ' show' : '') + (i === maxIdx ? ' trend-peak' : ''),
+        style: { transitionDelay: `${0.4 + i * 0.12}s` }
+      })
+    )
+  );
+}
+
+/* ──────────────── Enterprise Quota Donut Chart (self-drawn SVG) ──────────────── */
+function QuotaDonut({ animate }) {
+  const segs = [
+    { name: '东方化工厂', value: 3500, color: '#38bdf8' },
+    { name: '绿能新能源', value: 1800, color: '#22c55e' },
+    { name: '智慧交通公司', value: 2400, color: '#a78bfa' }
+  ];
+  const total = segs.reduce((a, s) => a + s.value, 0);
+  const size = 220, r = 80, cx = size / 2, cy = size / 2, sw = 30;
+  const C = 2 * Math.PI * r;
+  let offset = 0;
+  const segsRendered = segs.map(s => {
+    const frac = s.value / total;
+    const dash = frac * C;
+    const el = React.createElement('circle', {
+      key: s.name,
+      cx, cy, r,
+      fill: 'none', stroke: s.color, strokeWidth: sw,
+      strokeLinecap: 'butt',
+      strokeDasharray: animate ? `${dash} ${C - dash}` : `0 ${C}`,
+      strokeDashoffset: -offset,
+      className: 'donut-seg'
+    });
+    offset += dash;
+    return el;
+  });
+
+  return React.createElement('div', { className: 'donut-wrap' },
+    React.createElement('div', { style: { position: 'relative', width: size, height: size, flexShrink: 0 } },
+      React.createElement('svg', { width: size, height: size },
+        React.createElement('g', { transform: `rotate(-90 ${cx} ${cy})` },
+          React.createElement('circle', { cx, cy, r, fill: 'none', stroke: 'rgba(51,65,85,0.4)', strokeWidth: sw }),
+          segsRendered
+        )
+      ),
+      React.createElement('div', { className: 'donut-center' },
+        React.createElement('div', { className: 'donut-center-num' }, total.toLocaleString()),
+        React.createElement('div', { className: 'donut-center-lbl' }, '配额总量 (吨)')
+      )
+    ),
+    React.createElement('div', { className: 'donut-legend' },
+      segs.map(s => {
+        const pct = ((s.value / total) * 100).toFixed(1);
+        return React.createElement('div', { key: s.name, className: 'donut-legend-item' },
+          React.createElement('span', { className: 'donut-legend-dot', style: { background: s.color } }),
+          React.createElement('span', null, s.name),
+          React.createElement('span', { className: 'donut-legend-pct' }, pct + '%'),
+          React.createElement('span', { className: 'donut-legend-val' }, s.value.toLocaleString())
+        );
+      }),
+      React.createElement('p', { className: 'chart-sub', style: { margin: '8px 0 0' } },
+        '各企业碳配额消耗占比，超出配额将触发市场惩罚机制 (见下方 Slashing 说明)。'
+      )
+    )
+  );
+}
+
+/* ──────────────── Transaction Status Overlay (三段式状态反馈) ──────────────── */
+function TxStatusOverlay({ status, data, retry, onDismiss, addToast }) {
+  if (!status) return null;
+  const stages = ['confirming', 'pending', 'success'];
+  const stageLabel = { confirming: '钱包确认', pending: '区块确认', success: '完成' };
+  const stepIdx = stages.indexOf(status === 'failed' ? (data && data.stage || 'confirming') : status);
+  const headIcon = status === 'success' ? '✅' : status === 'failed' ? '❌' : null;
+
+  return React.createElement('div', { className: `tx-overlay ${status}` },
+    React.createElement('div', { className: 'tx-overlay-head' },
+      (status === 'confirming' || status === 'pending')
+        ? React.createElement('span', { className: 'spinner' })
+        : React.createElement('span', { style: { fontSize: 22 } }, headIcon),
+      React.createElement('span', null,
+        (data && data.label ? data.label + ' · ' : '') +
+        (status === 'confirming' ? '请在钱包中确认交易' :
+         status === 'pending' ? '交易已广播，等待区块确认 (Pending...)' :
+         status === 'success' ? '交易成功' : '交易失败')
+      )
+    ),
+    /* tx hash link */
+    (status === 'pending' || status === 'success') && data && data.hash
+      ? React.createElement('a', {
+          className: 'tx-overlay-hash',
+          href: '#',
+          onClick: (e) => {
+            e.preventDefault();
+            if (navigator.clipboard) { navigator.clipboard.writeText(data.hash); }
+            if (addToast) addToast('交易哈希已复制', 'info');
+          }
+        },
+          React.createElement('span', null, '🧾 '),
+          data.hash.slice(0, 18) + '...' + data.hash.slice(-6),
+          React.createElement('span', { style: { color: '#64748b', marginLeft: 4 } }, '(点击复制)')
+        )
+      : null,
+    /* error message */
+    status === 'failed' && data && data.error
+      ? React.createElement('div', { className: 'tx-overlay-err' }, '错误: ' + data.error)
+      : null,
+    /* progress dots */
+    React.createElement('div', { className: 'tx-progress' },
+      React.createElement('span', { className: 'lbl' }, '进度:'),
+      stages.map((s, i) =>
+        React.createElement('span', {
+          key: s,
+          className: 'tx-dot ' +
+            (i < stepIdx ? 'done' : '') +
+            (i === stepIdx && status !== 'failed' ? ' active' : '') +
+            (status === 'success' && i === 2 ? ' done' : ''),
+          'data-tooltip': stageLabel[s]
+        })
+      ),
+      React.createElement('span', { className: 'lbl' }, stageLabel[stages[Math.min(stepIdx, 2)]])
+    ),
+    /* actions */
+    React.createElement('div', { className: 'tx-overlay-actions' },
+      status === 'failed' && retry
+        ? React.createElement('button', { className: 'btn btn-yellow btn-sm', onClick: retry }, '🔄 重试')
+        : null,
+      React.createElement('button', {
+        className: 'btn btn-sm',
+        style: { background: 'none', border: '1px solid #334155', color: '#94a3b8' },
+        onClick: onDismiss
+      }, '关闭')
     )
   );
 }
@@ -396,6 +695,22 @@ function App() {
   const [ccSymbol, setCcSymbol] = useState('CC');
   // Carbon footprint chart animation
   const [chartAnimate, setChartAnimate] = useState(false);
+  // Transaction state machine (三段式状态反馈)
+  const [txStatus, setTxStatus] = useState(null); // null | 'confirming' | 'pending' | 'success' | 'failed'
+  const [txStatusData, setTxStatusData] = useState(null); // { label, hash, error, retry, stage }
+  // Wallet network / chain info
+  const [chainInfo, setChainInfo] = useState('');
+  // Carbon marketplace demo state
+  const [cmContract, setCmContract] = useState(null);
+  const [marketOrders, setMarketOrders] = useState([
+    { id: 'ORD-001', seller: '东方化工厂', amount: 500, price: 12, period: '2026-Q3' },
+    { id: 'ORD-002', seller: '绿能新能源', amount: 300, price: 15, period: '2026-Q4' },
+    { id: 'ORD-003', seller: '智慧交通公司', amount: 800, price: 10, period: '2026-Q3' },
+    { id: 'ORD-004', seller: '碳汇林场', amount: 200, price: 18, period: '2027-Q1' }
+  ]);
+  const [sellAmount, setSellAmount] = useState('');
+  const [sellPrice, setSellPrice] = useState('');
+  const [marketSim, setMarketSim] = useState({ holdings: 1200, spent: 0, trades: 0 });
 
   const toastIdRef = useRef(0);
   const DEMO_KEY = "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80";
@@ -444,9 +759,54 @@ function App() {
     ));
   }, []);
 
+  /* ─── Transaction State Machine Helper (三段式状态反馈) ───
+     confirming → pending → success / failed
+     action() 应返回 ethers TransactionResponse（或 null 表示纯本地模拟）
+  */
+  const runTx = useCallback(async (action, opts = {}) => {
+    const { label = '交易', type = 'other', amount = '0', to = '', reason = '', onSuccess } = opts;
+    // ① 等待钱包确认
+    setTxStatusData({ label, stage: 'confirming' });
+    setTxStatus('confirming');
+    addToast('请在钱包中确认交易', 'warning');
+    let tx = null;
+    try {
+      const res = await action();
+      if (res && res.hash) {
+        tx = res;
+        addTx({ hash: tx.hash, type, amount, from: account, to, status: 'pending', reason });
+        addLog(`⏳ ${label}交易已广播: ${tx.hash.slice(0, 10)}...`, 'info');
+        addToast('交易已广播，等待区块确认 (Pending...)', 'info');
+        // ② 等待区块确认
+        setTxStatusData({ label, hash: tx.hash, stage: 'pending' });
+        setTxStatus('pending');
+        const receipt = await tx.wait();
+        updateTxStatus(tx.hash, 'confirmed', receipt.blockNumber);
+        // ③ 成功
+        setTxStatusData({ label, hash: tx.hash, stage: 'success' });
+        setTxStatus('success');
+        addToast(`${label}成功!`, 'success');
+        if (onSuccess) await onSuccess(receipt);
+        return receipt;
+      }
+      // 无交易对象 → 本地模拟成功
+      setTxStatusData({ label, stage: 'success' });
+      setTxStatus('success');
+      if (onSuccess) await onSuccess(null);
+      return null;
+    } catch (e) {
+      addLog(`${label}失败: ${e.message}`, 'err');
+      addToast(`${label}失败: ${e.message}`, 'error');
+      if (tx) updateTxStatus(tx.hash, 'failed');
+      const stage = tx ? 'pending' : 'confirming';
+      setTxStatusData({ label, hash: tx && tx.hash, error: e.message, stage, retry: () => runTx(action, opts) });
+      setTxStatus('failed');
+      return null;
+    }
+  }, [account, addLog, addToast, addTx, updateTxStatus]);
+
   /* ─── Connect Demo ─── */
   const connectDemo = useCallback(async () => {
-    setWalletModal(false);
     setWalletMode('demo');
     setLoading(p => ({ ...p, connect: true }));
     try {
@@ -457,8 +817,17 @@ function App() {
       setProvider(prov);
       const cc = new ethers.Contract(CC_ADDR, CC_ABI, signer);
       const dc = new ethers.Contract(DC_ADDR, DC_ABI, signer);
+      const cm = new ethers.Contract(CM_ADDR, CM_ABI, signer);
       setCcContract(cc);
       setDcContract(dc);
+      setCmContract(cm);
+      // Capture chain / network info
+      try {
+        const net = await prov.getNetwork();
+        const nid = Number(net.chainId);
+        const netName = net.name && net.name !== 'unknown' ? net.name : (nid === 31337 ? 'Hardhat' : 'Chain');
+        setChainInfo(`${netName} · ${nid}`);
+      } catch (_) { setChainInfo('本地节点'); }
       setNetworkOk(true);
       await refreshBalances(cc, addr);
       addLog(`✅ 已连接 (Demo模式): ${addr.slice(0,6)}...${addr.slice(-4)}`, 'ok');
@@ -472,13 +841,14 @@ function App() {
       setWalletMode(null);
     } finally {
       setLoading(p => ({ ...p, connect: false }));
+      setWalletModal(false);
     }
   }, []);
 
   /* ─── Connect MetaMask ─── */
   const connectMetaMask = useCallback(async () => {
-    setWalletModal(false);
     if (typeof window.ethereum === 'undefined') {
+      setWalletModal(false);
       addToast('请先安装 MetaMask 浏览器插件', 'error');
       return;
     }
@@ -492,8 +862,20 @@ function App() {
       setProvider(prov);
       const cc = new ethers.Contract(CC_ADDR, CC_ABI, signer);
       const dc = new ethers.Contract(DC_ADDR, DC_ABI, signer);
+      const cm = new ethers.Contract(CM_ADDR, CM_ABI, signer);
       setCcContract(cc);
       setDcContract(dc);
+      setCmContract(cm);
+      // Capture chain / network info (MetaMask)
+      try {
+        const net = await prov.getNetwork();
+        const nid = Number(net.chainId);
+        const netName = net.name && net.name !== 'unknown' ? net.name : (nid === 31337 ? 'Hardhat' : 'Chain');
+        setChainInfo(`${netName} · ${nid}`);
+      } catch (_) {
+        const raw = (window.ethereum && window.ethereum.chainId) || 'unknown';
+        setChainInfo(`Chain ${parseInt(raw, 16) || raw}`);
+      }
       setNetworkOk(true);
       await refreshBalances(cc, addr);
       addLog(`✅ 已连接 (MetaMask): ${addr.slice(0,6)}...${addr.slice(-4)}`, 'ok');
@@ -511,6 +893,7 @@ function App() {
       setWalletMode(null);
     } finally {
       setLoading(p => ({ ...p, connect: false }));
+      setWalletModal(false);
     }
   }, []);
 
@@ -519,8 +902,12 @@ function App() {
     setAccount('');
     setCcContract(null);
     setDcContract(null);
+    setCmContract(null);
     setWalletMode(null);
     setNetworkOk(false);
+    setChainInfo('');
+    setTxStatus(null);
+    setTxStatusData(null);
     setCcBalance('0');
     setTotalSupply('0');
     setTotalRetired('0');
@@ -574,6 +961,14 @@ function App() {
     }
   }, [tab]);
 
+  /* ─── Auto-dismiss success tx overlay ─── */
+  useEffect(() => {
+    if (txStatus === 'success') {
+      const t = setTimeout(() => { setTxStatus(null); setTxStatusData(null); }, 5000);
+      return () => clearTimeout(t);
+    }
+  }, [txStatus]);
+
   /* ─── Verify Hash ─── */
   const verifyHash = () => {
     if (!verifyInput) return;
@@ -592,22 +987,15 @@ function App() {
   const issueCredit = async () => {
     if (!ccContract) { addToast('请先连接钱包', 'warning'); return; }
     await withLoading('issue', async () => {
-      try {
-        const tx = await ccContract.issueCredit(account, 1000, "Carbon reduction verified");
-        addTx({ hash: tx.hash, type: 'issue', amount: '1000', from: account, to: account, status: 'pending', reason: 'Carbon reduction verified' });
-        addLog(`⏳ 发行交易已发送: ${tx.hash.slice(0, 10)}...`, 'info');
-        addToast('交易已发送，等待确认...', 'info');
-        const receipt = await tx.wait();
-        updateTxStatus(tx.hash, 'confirmed', receipt.blockNumber);
-        setResult({ title: '✅ 发行成功', detail: '1000 CC 碳信用已发行到你的地址' });
-        await refreshBalances(ccContract, account);
-        addLog('✅ 发行 1000 CC 碳信用成功', 'ok');
-        addToast('1000 CC 发行成功!', 'success');
-      } catch (e) {
-        addLog('发行失败: ' + e.message, 'err');
-        addToast('发行失败: ' + e.message, 'error');
-        updateTxStatus(e.hash || '', 'failed');
-      }
+      await runTx(async () => ccContract.issueCredit(account, 1000, "Carbon reduction verified"), {
+        label: '发行', type: 'issue', amount: '1000', to: account, reason: 'Carbon reduction verified',
+        onSuccess: async () => {
+          setResult({ title: '✅ 发行成功', detail: '1000 CC 碳信用已发行到你的地址' });
+          await refreshBalances(ccContract, account);
+          addLog('✅ 发行 1000 CC 碳信用成功', 'ok');
+          addToast('1000 CC 发行成功!', 'success');
+        }
+      });
     });
   };
 
@@ -615,22 +1003,15 @@ function App() {
   const retireCredit = async () => {
     if (!ccContract) { addToast('请先连接钱包', 'warning'); return; }
     await withLoading('retire', async () => {
-      try {
-        const tx = await ccContract.retire(500, "抵消2026Q3碳排放");
-        addTx({ hash: tx.hash, type: 'retire', amount: '500', from: account, to: '0x0000...销毁', status: 'pending', reason: '抵消2026Q3碳排放' });
-        addLog(`⏳ 抵消交易已发送: ${tx.hash.slice(0, 10)}...`, 'info');
-        addToast('交易已发送，等待确认...', 'info');
-        const receipt = await tx.wait();
-        updateTxStatus(tx.hash, 'confirmed', receipt.blockNumber);
-        setResult({ title: '♻️ 抵消成功', detail: '500 CC 已销毁，永久记录在链上' });
-        await refreshBalances(ccContract, account);
-        addLog('✅ 销毁 500 CC 抵消碳排放成功', 'ok');
-        addToast('500 CC 抵消成功!', 'success');
-      } catch (e) {
-        addLog('抵消失败: ' + e.message, 'err');
-        addToast('抵消失败: ' + e.message, 'error');
-        updateTxStatus(e.hash || '', 'failed');
-      }
+      await runTx(async () => ccContract.retire(500, "抵消2026Q3碳排放"), {
+        label: '抵消', type: 'retire', amount: '500', to: '0x0000...销毁', reason: '抵消2026Q3碳排放',
+        onSuccess: async () => {
+          setResult({ title: '♻️ 抵消成功', detail: '500 CC 已销毁，永久记录在链上' });
+          await refreshBalances(ccContract, account);
+          addLog('✅ 销毁 500 CC 抵消碳排放成功', 'ok');
+          addToast('500 CC 抵消成功!', 'success');
+        }
+      });
     });
   };
 
@@ -642,22 +1023,15 @@ function App() {
     const amt = prompt('输入转账数量:');
     if (!amt || isNaN(amt)) { addToast('无效数量', 'error'); return; }
     await withLoading('transfer', async () => {
-      try {
-        const tx = await ccContract.transfer(to, ethers.parseUnits(amt, 0));
-        addTx({ hash: tx.hash, type: 'transfer', amount: amt, from: account, to, status: 'pending' });
-        addLog(`⏳ 转账交易已发送: ${tx.hash.slice(0, 10)}...`, 'info');
-        addToast('交易已发送，等待确认...', 'info');
-        const receipt = await tx.wait();
-        updateTxStatus(tx.hash, 'confirmed', receipt.blockNumber);
-        setResult({ title: '💸 转账成功', detail: `${amt} CC 已转账到 ${to.slice(0, 6)}...${to.slice(-4)}` });
-        await refreshBalances(ccContract, account);
-        addLog(`✅ 转账 ${amt} CC 成功`, 'ok');
-        addToast(`${amt} CC 转账成功!`, 'success');
-      } catch (e) {
-        addLog('转账失败: ' + e.message, 'err');
-        addToast('转账失败: ' + e.message, 'error');
-        updateTxStatus(e.hash || '', 'failed');
-      }
+      await runTx(async () => ccContract.transfer(to, ethers.parseUnits(amt, 0)), {
+        label: '转账', type: 'transfer', amount: amt, to,
+        onSuccess: async () => {
+          setResult({ title: '💸 转账成功', detail: `${amt} CC 已转账到 ${to.slice(0, 6)}...${to.slice(-4)}` });
+          await refreshBalances(ccContract, account);
+          addLog(`✅ 转账 ${amt} CC 成功`, 'ok');
+          addToast(`${amt} CC 转账成功!`, 'success');
+        }
+      });
     });
   };
 
@@ -679,18 +1053,19 @@ function App() {
           return;
         }
         addLog(`隐私网关: 处理完成 CID=${(gwData.ipfs_cid || '').slice(0, 20)}...`, 'ok');
-        const tx = await dcContract.registerData(gwData.ipfs_cid, gwData.data_hash, gwData.data_type, gwData.description);
-        addTx({ hash: tx.hash, type: 'other', amount: '0', from: account, to: DC_ADDR, status: 'pending', reason: `注册数据: ${dataName}` });
-        addLog(`⏳ 数据上链交易已发送: ${tx.hash.slice(0, 10)}...`, 'info');
-        addToast('数据上链交易已发送', 'info');
-        const receipt = await tx.wait();
-        updateTxStatus(tx.hash, 'confirmed', receipt.blockNumber);
-        setResult({
-          title: '📝 数据已注册 (隐私网关+链上)',
-          detail: `IPFS CID: ${gwData.ipfs_cid}\n数据哈希: ${gwData.data_hash}\n脱敏预览: ${gwData.masked_preview}`
+        await runTx(async () =>
+          dcContract.registerData(gwData.ipfs_cid, gwData.data_hash, gwData.data_type, gwData.description)
+        , {
+          label: '数据上链', type: 'other', amount: '0', to: DC_ADDR, reason: `注册数据: ${dataName}`,
+          onSuccess: async () => {
+            setResult({
+              title: '📝 数据已注册 (隐私网关+链上)',
+              detail: `IPFS CID: ${gwData.ipfs_cid}\n数据哈希: ${gwData.data_hash}\n脱敏预览: ${gwData.masked_preview}`
+            });
+            addLog(`✅ 数据上链完成: ${dataName}`, 'ok');
+            addToast('数据注册成功!', 'success');
+          }
         });
-        addLog(`✅ 数据上链完成: ${dataName}`, 'ok');
-        addToast('数据注册成功!', 'success');
       } catch (e) {
         addLog(`错误: ${e.message}`, 'err');
         addToast('数据注册失败: ' + e.message, 'error');
@@ -760,6 +1135,65 @@ function App() {
         addToast('IPFS 上传失败: ' + e.message, 'error');
       }
     });
+  };
+
+  /* ─── Carbon Marketplace (碳交易市场) handlers ─── */
+  const tryUseMarketplace = useCallback(async () => {
+    try {
+      if (!cmContract) return false;
+      await cmContract.totalOrders(); // view 调用探测合约是否已部署
+      return true;
+    } catch (e) { return false; }
+  }, [cmContract]);
+
+  const submitSellOrder = async () => {
+    const amount = parseFloat(sellAmount);
+    const price = parseFloat(sellPrice);
+    if (!amount || amount <= 0 || !price || price <= 0) {
+      addToast('请输入有效的数量 (CQT) 和单价 (SCT)', 'warning');
+      return;
+    }
+    const onChain = await tryUseMarketplace();
+    if (onChain) {
+      // 合约已部署 → 链上挂单 (走三段式状态机)
+      await runTx(async () => cmContract.placeOrder(
+        ethers.parseUnits(String(Math.floor(amount)), 0),
+        ethers.parseUnits(String(price), 0)
+      ), {
+        label: '挂单卖出', type: 'other', amount: String(amount), to: CM_ADDR,
+        reason: `卖出 ${amount} CQT @ ${price} SCT`
+      });
+    } else {
+      // 合约未部署 → 本地模拟
+      const order = {
+        id: 'ORD-' + String(Date.now()).slice(-6),
+        seller: account ? `${account.slice(0, 6)}...${account.slice(-4)}` : '本地模拟账户',
+        amount, price,
+        period: '2026-Q' + (Math.ceil(Math.random() * 4))
+      };
+      setMarketOrders(prev => [order, ...prev]);
+      addLog(`📈 挂单成功 (本地模拟): 卖出 ${amount} CQT @ ${price} SCT`, 'ok');
+      addToast(`挂单成功: ${amount} CQT @ ${price} SCT`, 'success');
+      setSellAmount('');
+      setSellPrice('');
+    }
+  };
+
+  const buyOrder = async (order) => {
+    const onChain = await tryUseMarketplace();
+    if (onChain) {
+      // 合约已部署 → 链上成交
+      await runTx(async () => cmContract.fillOrder(0, ethers.parseUnits(String(order.amount), 0)), {
+        label: '买入', type: 'other', amount: String(order.amount), to: order.seller,
+        reason: `买入 ${order.amount} CQT @ ${order.price} SCT`
+      });
+    }
+    // 本地模拟: 移除订单并累计持仓
+    setMarketOrders(prev => prev.filter(o => o.id !== order.id));
+    const cost = order.amount * order.price;
+    setMarketSim(p => ({ holdings: p.holdings + order.amount, spent: p.spent + cost, trades: p.trades + 1 }));
+    addLog(`🛒 买入成功 (本地模拟): ${order.amount} CQT @ ${order.price} SCT，花费 ${cost.toFixed(2)} SCT`, 'ok');
+    addToast(`买入成功: ${order.amount} CQT`, 'success');
   };
 
   /* ─── Carbon Footprint Dashboard ─── */
@@ -915,6 +1349,30 @@ function App() {
         )
       ),
 
+      /* Carbon Trend Line Chart (self-drawn SVG) */
+      React.createElement('div', { className: 'chart-wrap' },
+        React.createElement('h4', null, '📉 碳排放趋势 (近 12 个月 · 模拟数据)'),
+        React.createElement('p', { className: 'chart-sub' },
+          '月度碳排放量 (吨 CO₂)，整体呈下降趋势 —— 绿色减排曲线 (自绘 SVG 折线图)'
+        ),
+        React.createElement(TrendChart, { animate: chartAnimate })
+      ),
+
+      /* Enterprise Quota Donut Chart */
+      React.createElement('div', { className: 'chart-wrap' },
+        React.createElement('h4', null, '🍩 企业碳配额消耗占比'),
+        React.createElement(QuotaDonut, { animate: chartAnimate })
+      ),
+
+      /* Carbon Marketplace */
+      React.createElement('div', { className: 'panel' },
+        React.createElement('h3', null, '🌐 碳交易市场'),
+        React.createElement('p', { className: 'panel-desc' },
+          'CQT 碳配额撮合交易。挂单卖出或买入碳配额，合约可用时链上执行、否则本地模拟，配合 Slashing 惩罚机制保障市场诚信。'
+        ),
+        renderMarketplace()
+      ),
+
       /* Transaction History Table */
       React.createElement('div', { className: 'panel' },
         React.createElement('h3', null, '📋 交易历史记录'),
@@ -971,6 +1429,127 @@ function App() {
                 )
               )
             )
+      )
+    );
+
+  /* ─── Render: Carbon Marketplace (碳交易市场) ─── */
+  const renderMarketplace = () =>
+    React.createElement('div', null,
+      React.createElement('div', { className: 'market-grid' },
+        /* 挂单卖出表单 + 持仓摘要 */
+        React.createElement('div', { className: 'cf-chart-card' },
+          React.createElement('h4', null, '📤 挂单卖出 (CQT → SCT)'),
+          React.createElement('p', { className: 'chart-sub' },
+            account
+              ? `当前账户: ${account.slice(0, 6)}...${account.slice(-4)}`
+              : '未连接钱包，将使用本地模拟交易'
+          ),
+          React.createElement('div', { className: 'market-form' },
+            React.createElement('input', {
+              type: 'number', min: 1, placeholder: '数量 (CQT)',
+              value: sellAmount,
+              onChange: e => setSellAmount(e.target.value)
+            }),
+            React.createElement('input', {
+              type: 'number', min: 0.1, step: 0.1, placeholder: '单价 (SCT)',
+              value: sellPrice,
+              onChange: e => setSellPrice(e.target.value)
+            }),
+            React.createElement('button', {
+              className: 'btn btn-yellow',
+              onClick: submitSellOrder,
+              'data-tooltip': '提交挂单卖出；合约可用时链上执行，否则本地模拟'
+            }, '📈 挂单卖出')
+          ),
+          React.createElement('div', { className: 'market-summary' },
+            React.createElement('div', { className: 'sum-item' },
+              React.createElement('div', { className: 'num' }, marketSim.holdings),
+              React.createElement('div', { className: 'lbl' }, '持仓 CQT')
+            ),
+            React.createElement('div', { className: 'sum-item' },
+              React.createElement('div', { className: 'num', style: { color: '#f59e0b' } }, marketSim.spent.toFixed(1)),
+              React.createElement('div', { className: 'lbl' }, '累计花费 SCT')
+            ),
+            React.createElement('div', { className: 'sum-item' },
+              React.createElement('div', { className: 'num', style: { color: '#a78bfa' } }, marketSim.trades),
+              React.createElement('div', { className: 'lbl' }, '成交笔数')
+            )
+          )
+        ),
+        /* 挂单簿 */
+        React.createElement('div', { className: 'cf-chart-card' },
+          React.createElement('h4', null, '🛒 挂单簿 (Order Book)'),
+          React.createElement('div', { style: { overflowX: 'auto' } },
+            marketOrders.length === 0
+              ? React.createElement('div', { className: 'market-empty' },
+                  '暂无挂单，点击左侧"挂单卖出"创建订单'
+                )
+              : React.createElement('table', { className: 'market-table' },
+                  React.createElement('thead', null,
+                    React.createElement('tr', null,
+                      React.createElement('th', null, '卖方'),
+                      React.createElement('th', null, '数量 CQT'),
+                      React.createElement('th', null, '单价 SCT'),
+                      React.createElement('th', null, '周期'),
+                      React.createElement('th', null, '操作')
+                    )
+                  ),
+                  React.createElement('tbody', null,
+                    marketOrders.map(o =>
+                      React.createElement('tr', { key: o.id },
+                        React.createElement('td', null,
+                          React.createElement('span', { className: 'market-seller' }, o.seller)
+                        ),
+                        React.createElement('td', null,
+                          React.createElement('span', { className: 'market-amt' }, o.amount)
+                        ),
+                        React.createElement('td', null,
+                          React.createElement('span', { className: 'market-price' }, o.price)
+                        ),
+                        React.createElement('td', { style: { color: '#94a3b8' } }, o.period),
+                        React.createElement('td', null,
+                          React.createElement('button', {
+                            className: 'btn btn-sm btn-green',
+                            onClick: () => buyOrder(o),
+                            'data-tooltip': `以 ${o.price} SCT/CQT 买入 ${o.amount} CQT`
+                          }, '🛒 买入')
+                        )
+                      )
+                    )
+                  )
+                )
+          )
+        )
+      ),
+      /* Slashing / challenge info */
+      React.createElement('div', { className: 'challenge-panel' },
+        React.createElement('h5', null, '⚖️ Slashing / 挑战惩罚机制'),
+        React.createElement('ul', null,
+          React.createElement('li', null,
+            React.createElement('b', null, '质押 (Stake): '),
+            '所有卖方须按挂单量的 10% 质押 CQT/SCT 作为保证金，存入市场合约托管。'
+          ),
+          React.createElement('li', null,
+            React.createElement('b', null, '挑战 (Challenge): '),
+            '任何节点/企业可在 7 天挑战期内对挂单数据发起链上挑战，质疑排放数据真实性或重复售卖 (双花)。'
+          ),
+          React.createElement('li', null,
+            React.createElement('b', null, 'Slashing (惩罚): '),
+            '挑战成功 → 违规方质押金被罚没，其中 50% 奖励给挑战者，50% 进入碳减排基金；挑战失败 → 挑战者质押被罚没。'
+          ),
+          React.createElement('li', null,
+            React.createElement('b', null, '超额惩罚: '),
+            '企业实际排放超出配额时，超出部分按 1.5× 市价强制回购碳信用，并冻结交易权限 30 天。'
+          )
+        ),
+        React.createElement('p', { style: { marginTop: 10 } },
+          React.createElement('span', { className: 'chip chip-danger' }, '⚠️ 惩罚=损失质押'),
+          ' ',
+          React.createElement('span', { className: 'chip chip-safe' }, '✅ 诚信=奖励减免'),
+          React.createElement('span', { style: { marginLeft: 8, color: '#64748b', fontSize: 11 } },
+            '演示环境: 以上机制为本地模拟；若部署 CarbonMarketplace 合约，将自动切换为链上执行。'
+          )
+        )
       )
     );
 
@@ -1046,8 +1625,8 @@ function App() {
         React.createElement('div', { className: 'verify-grid' },
           React.createElement('div', { className: 'verify-original' },
             React.createElement('div', { style: { fontSize: 11, color: '#64748b', marginBottom: 8 } }, '📌 已注册数据（链上哈希锚定）'),
-            React.createElement('div', { style: { fontSize: 14, color: '#e2e8f0', wordBreak: 'break-all' } }, dataValue),
-            React.createElement('div', { style: { fontSize: 10, color: '#a78bfa', marginTop: 8, fontFamily: 'monospace' } },
+            React.createElement('div', { style: { fontSize: 14, color: '#e2e8f0', wordBreak: 'break-all', overflowWrap: 'anywhere' } }, dataValue),
+            React.createElement('div', { style: { fontSize: 10, color: '#a78bfa', marginTop: 8, fontFamily: 'monospace', wordBreak: 'break-all', overflowWrap: 'anywhere', lineHeight: 1.4 } },
               'SHA-256: ', ethers.keccak256(ethers.toUtf8Bytes(dataValue)).slice(0, 30), '...'
             )
           ),
@@ -1225,6 +1804,15 @@ function App() {
                 className: 'wallet-disconnected',
                 onClick: () => setWalletModal(true)
               }, '🔌 未连接'),
+        account && chainInfo && React.createElement('span', {
+          className: 'chain-badge',
+          'data-tooltip': '当前网络 / 链 ID'
+        }, '🌐 ' + chainInfo),
+        account && React.createElement('button', {
+          className: 'btn btn-sm btn-purple',
+          onClick: () => { disconnectWallet(); setWalletModal(true); },
+          'data-tooltip': '断开当前钱包并重新选择连接方式'
+        }, '切换钱包'),
         account && React.createElement('button', {
           className: 'btn btn-sm btn-red',
           onClick: disconnectWallet,
@@ -1280,7 +1868,17 @@ function App() {
     walletModal && React.createElement(WalletModal, {
       onClose: () => setWalletModal(false),
       onConnectDemo: connectDemo,
-      onConnectMetaMask: connectMetaMask
+      onConnectMetaMask: connectMetaMask,
+      connecting: !!loading.connect
+    }),
+
+    /* Transaction Status Overlay (三段式状态反馈) */
+    React.createElement(TxStatusOverlay, {
+      status: txStatus,
+      data: txStatusData,
+      retry: txStatusData && txStatusData.retry,
+      onDismiss: () => { setTxStatus(null); setTxStatusData(null); },
+      addToast
     }),
 
     /* Log Panel */
@@ -1298,180 +1896,5 @@ function App() {
 
 ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App));
 </script>
-<script src="https://cdn.jsdelivr.net/npm/@babel/standalone/babel.min.js"></script>
-</body>
-</html>
-    if(!dcContract) return;
-    try {
-      // 1. 先通过隐私网关计算哈希
-      const gwResp = await fetch(`${GATEWAY_URL}/data/verify`, {
-        method:'POST', headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({data: dataValue})
-      });
-      const gwData = await gwResp.json();
-      const hash = gwData.computed_hash;
-
-      // 2. 链上验证
-      const r = await dcContract.verifyData(hash);
-      setResult({title: r[0] ? '✅ 验证通过 (隐私网关)' : '❌ 验证失败',
-        detail:`IPFS CID: ${r[1]}\n注册者: ${r[2]}\n类型: ${r[3]}\n\n隐私网关哈希: ${hash}`});
-      addLog(r[0] ? '隐私网关+链上验证通过' : '数据不匹配', r[0]?'ok':'err');
-    } catch(e) { addLog(e.message,'err'); }
-  };
-
-  return (
-    <div>
-      <header className="header">
-        <h1>⛓️ SmartCity DApp — Trusted Data Sandbox</h1>
-        <div>
-          {account ? <span className="wallet-connected">🟢 Demo模式: {account.slice(0,6)}...{account.slice(-4)}</span>
-           : <span style={{color:'#f59e0b'}}>⏳ 正在连接...</span>}
-        </div>
-      </header>
-
-      <nav className="tabs">
-        {['dashboard','chain','consortium','tokens','data','audit'].map(t =>
-          <button key={t} className={`tab ${tab===t?'active':''}`} onClick={()=>setTab(t)}>
-            {t==='dashboard'?'📊 仪表盘':t==='chain'?'🔗 链浏览器':t==='consortium'?'⛓️ 联盟链':t==='tokens'?'💰 碳信用':'📜 '+(t==='data'?'数据流通':'📋 审计合规')}
-          </button>
-        )}
-      </nav>
-
-      <main className="content">
-        {tab === 'dashboard' && (
-          <div>
-          <div className="stats-grid">
-            <div className="stat-card"><div className="stat-value">{totalSupply}</div><div className="stat-label">CC 总供应</div></div>
-            <div className="stat-card"><div className="stat-value">{ccBalance}</div><div className="stat-label">CC 余额</div></div>
-            <div className="stat-card"><div className="stat-value">3</div><div className="stat-label">已部署合约</div></div>
-            <div className="stat-card"><div className="stat-value">{account?'✅':'❌'}</div><div className="stat-label">钱包状态</div></div>
-          </div>
-
-          <div className="panel">
-            <h3>📋 已部署合约地址</h3>
-            <p className="addr">CarbonCreditManager: {CC_ADDR}</p>
-            <p className="addr">DataCirculationRegistry: {DC_ADDR}</p>
-            <p className="addr">AuditCompliance: {AC_ADDR}</p>
-          </div>
-          </div>
-        )}
-
-        {result && (
-          <div className="result-box">
-            <h2>{result.title}</h2>
-            <p style={{whiteSpace:'pre-line'}}>{result.detail}</p>
-            <button className="btn btn-purple" style={{marginTop:12}} onClick={()=>setResult(null)}>关闭</button>
-          </div>
-        )}
-
-        {tab === 'tokens' && (
-          <div>
-            <div className="stats-grid">
-              <div className="stat-card"><div className="stat-value">{totalSupply}</div><div className="stat-label">CC 总供应量</div></div>
-              <div className="stat-card"><div className="stat-value">{ccBalance}</div><div className="stat-label">我的 CC 余额</div></div>
-            </div>
-            <div className="panel"><h3>💰 CarbonCredit (CC) — 碳信用代币操作</h3>
-              <p className="panel-desc">CC 代币代表碳排放信用额度，1 CC = 1 吨 CO₂ 减排量。企业减排获得 CC，可出售或抵消碳排放。</p>
-              <div className="action-row">
-                <button className="btn btn-green" onClick={issueCredit}>🏭 发行 1000 CC</button>
-                <button className="btn btn-yellow" onClick={retireCredit}>♻️ 抵消 500 CC（销毁）</button>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {tab === 'chain' && (
-          <div>
-            <div className="panel">
-              <h3>🔗 区块链实时浏览器 — 每个区块不可篡改</h3>
-              <p className="panel-desc">每个区块包含前一个区块的哈希，形成链式结构——任何篡改都会破坏整条链</p>
-              <div style={{display:'flex',gap:12,overflowX:'auto',paddingBottom:8}}>
-                {blocks.map((b,i) => (
-                  <div key={i} className="block-card">
-                    <div className="block-num">Block #{b.number}</div>
-                    <div className="block-hash">{b.hash}</div>
-                    <div className="block-meta">{b.txs} tx | {b.time}</div>
-                    <div className="block-seal">🔒 已封印</div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="panel">
-              <h3>🔍 数据验证对比器 — 实时检测篡改</h3>
-              <p className="panel-desc">左侧是链上注册的原始数据，右侧输入新数据——比对 SHA-256 哈希是否一致</p>
-              <div className="verify-grid">
-                <div className="verify-original">
-                  <div style={{fontSize:11,color:'#64748b',marginBottom:8}}>📌 已注册数据（链上哈希锚定）</div>
-                  <div style={{fontSize:14,color:'#e2e8f0',wordBreak:'break-all'}}>{dataValue}</div>
-                  <div style={{fontSize:10,color:'#a78bfa',marginTop:8,fontFamily:'monospace'}}>SHA-256: {ethers.keccak256(ethers.toUtf8Bytes(dataValue)).slice(0,30)}...</div>
-                </div>
-                <div style={{textAlign:'center',fontSize:28}}>⚡</div>
-                <div className="verify-compare">
-                  <div style={{fontSize:11,color:'#64748b',marginBottom:8}}>📝 待验证数据（输入新数据比对）</div>
-                  <input className="verify-input"
-                    placeholder="输入数据来验证…" value={verifyInput} onChange={e=>setVerifyInput(e.target.value)} />
-                  <button className="btn btn-yellow" style={{marginTop:8}} onClick={verifyHash}>🔍 验证</button>
-                </div>
-              </div>
-              {verifyResult && (
-                <div className={`verify-result ${verifyResult.match?'pass':'fail'}`}>
-                  <div className="status-icon">{verifyResult.match?'✅':'❌'}</div>
-                  <div className="status-text" style={{color:verifyResult.match?'#22c55e':'#ef4444'}}>{verifyResult.match?'验证通过':'验证失败'}</div>
-                  <div className="status-desc">{verifyResult.msg}</div>
-                  <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:12,marginTop:12,fontFamily:'monospace',fontSize:10}}>
-                    <div style={{background:'rgba(15,23,42,0.8)',padding:10,borderRadius:8,wordBreak:'break-all',border:'1px solid rgba(51,65,85,0.3)'}}>
-                      <div style={{color:'#22c55e',fontWeight:600,marginBottom:4}}>原始哈希:</div>
-                      <div style={{color:'#a78bfa'}}>{verifyResult.hash1}</div>
-                    </div>
-                    <div style={{background:'rgba(15,23,42,0.8)',padding:10,borderRadius:8,wordBreak:'break-all',border:'1px solid rgba(51,65,85,0.3)'}}>
-                      <div style={{color:verifyResult.match?'#22c55e':'#ef4444',fontWeight:600,marginBottom:4}}>待验哈希:</div>
-                      <div style={{color:verifyResult.match?'#a78bfa':'#ef4444'}}>{verifyResult.hash2}</div>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-        )}
-
-        {tab === 'consortium' && (
-          <div style={{background:'transparent',border:'none',padding:0,margin:0}}>
-            <iframe src="http://localhost:5001" style={{width:'100%',height:'calc(100vh - 160px)',border:'1px solid #334155',borderRadius:12,background:'#0f172a'}} title="联盟链可视化"></iframe>
-          </div>
-        )}
-
-        {tab === 'data' && (
-          <div className="panel"><h3>📜 数据流通注册 (隐私网关 + IPFS + 链上哈希)</h3>
-            <p style={{color:'#94a3b8',fontSize:13,marginBottom:12}}>
-              🔐 隐私网关: localhost:9000 — 数据加密脱敏 → 哈希锚定上链 → 原始数据链下存储
-            </p>
-            <div className="action-row">
-              <input placeholder="数据名称" value={dataName} onChange={e=>setDataName(e.target.value)} />
-              <input placeholder="数据值 (如: 北京PM2.5=35)" value={dataValue} onChange={e=>setDataValue(e.target.value)} />
-              <button className="btn btn-green" onClick={registerData}>📝 隐私处理+上链</button>
-              <button className="btn btn-purple" onClick={verifyData}>🔍 网关验证</button>
-            </div>
-          </div>
-        )}
-
-        {tab === 'audit' && (
-          <div className="panel"><h3>📋 审计合规 (AuditCompliance)</h3>
-            <p style={{color:'#94a3b8',fontSize:13}}>提交排放报告 → 第三方审计 → 链上存证</p>
-          </div>
-        )}
-      </main>
-
-      <div className="log-panel">
-        <h3 style={{color:'#94a3b8',fontSize:14,marginBottom:8}}>📋 操作日志</h3>
-        {logs.map((l,i)=> <div key={i} className={`log-${l.type||'info'}`}>[{l.time}] {l.msg}</div>)}
-      </div>
-    </div>
-  );
-}
-
-ReactDOM.createRoot(document.getElementById('root')).render(<App />);
-</script>
-<script src="https://cdn.jsdelivr.net/npm/@babel/standalone/babel.min.js"></script>
 </body>
 </html>
